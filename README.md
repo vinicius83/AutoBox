@@ -1,72 +1,71 @@
-## !!!Be aware of scam!!! The sites like https :// fermata-auto . com  are 100% scam. This app is free and opensource!
+# AutoBox
 
+AutoBox é uma versão modificada do [Fermata Media Player](https://github.com/AndreyPavlenko/Fermata), criada para facilitar o acesso a mídia em uma central Android Auto. Esta é uma versão experimental e gratuita.
 
-## Fermata Media Player
-[![Download the latest APK](https://img.shields.io/github/v/release/AndreyPavlenko/Fermata?label=Download%20APK&logo=github&style=for-the-badge)](https://github.com/AndreyPavlenko/Fermata/releases/latest)
+## Recursos
 
-## About
-Fermata Media Player is a free, open source audio, video and TV player with a simple and intuitive interface. It is focused on playing media files organized in folders and playlists.
+- Menu inicial com atalhos grandes para YouTube, Netflix, Disney+, HBO Max, Crunchyroll e player.
+- Layout responsivo para telas inteiras e painéis estreitos.
+- Controles do player de vídeo que aparecem ou somem com um toque na imagem.
+- Fluxo de espelhamento com tratamento de permissões, erros e tempo limite.
+- Uma entrada principal no Android Auto. Os serviços internos permanecem disponíveis ao aplicativo.
 
-Supported features:
+O YouTube utiliza o player web herdado do Fermata. Os demais atalhos abrem aplicativos instalados no telefone após a autorização de captura de tela. A compatibilidade com cada serviço, o DRM e o layout da central dependem do dispositivo. A reprodução de vídeo deve ser utilizada com o veículo estacionado.
 
-* Play media files organized in folders
-* IPTV addon with support for XMLTV EPG and Catchup
-* Remembers the last played track and position for each folder
-* Support for favorites and playlists
-* Support for CUE and M3U playlists
-* Support for bookmarks
-* Audio effects: Equalizer, Bass/Volume Boost and Virtualizer
-* Configure audio effects for individual tracks and folders
-* Configure playback speed for individual tracks and folders
-* Customizable titles and subtitles
-* Support for Android Auto
-* Support for Android TV
-* Show favorites and playlists on Android TV home screen
-* Pluggable media engines: MediaPlayer, ExoPlayer and VLC
-* Video player with support for subtitles and audio streams (VLC Engine only)
+## Status
 
-## Building the project
-* Download and install the latest Android SDK or Android Studio from https://developer.android.com/studio/
-* Set the environment variable ANDROID_SDK_ROOT pointing to the SDK directory
-```bash
-export ANDROID_SDK_ROOT=<path to android SDK>
+Versão de pré-lançamento baseada no Fermata 2.0.3. O APK foi compilado e assinado, mas esta versão modificada ainda requer validação no aparelho e na central real. A instalação de aplicativos de streaming não inclui suas assinaturas.
+
+## Pré-requisitos para usar com Android Auto
+
+O ambiente usado como referência foi um **Samsung Galaxy M52 5G (SM-M526B), Android 13 original, ARM64**, conectado por USB a uma central Nissan Kicks 2024 com Android Auto. Outros modelos e versões de Android ainda precisam de validação.
+
+1. Um smartphone com Android 13 ou superior compatível com o APK ARM64 e o Android Auto, uma central compatível e um cabo USB de dados.
+2. Android Auto atualizado pela Play Store.
+3. Bootloader desbloqueado e root configurado com [Magisk](https://github.com/topjohnwu/Magisk). Siga as [instruções oficiais de instalação](https://topjohnwu.github.io/Magisk/install.html) adequadas ao seu modelo.
+4. Zygisk habilitado nas configurações do Magisk.
+5. Módulo [LSPosed](https://github.com/LSPosed/LSPosed) instalado e ativo. A configuração de referência usou Magisk 31.1 e LSPosed 2.2.3.
+6. APK AutoBox instalado a partir das [Releases](https://github.com/vinicius83/AutoBox/releases). No gerenciador do LSPosed, ative o módulo AutoBox e selecione Android Auto como escopo. Reinicie o celular e confira se AutoBox aparece em **Android Auto → Personalizar acesso rápido**.
+7. Instale os aplicativos de streaming desejados pela loja oficial. Ao iniciar o espelhamento, conceda as permissões solicitadas e confirme o compartilhamento de tela. Para controle por toque, o serviço de acessibilidade ou uma autorização de superusuário ao AutoBox pode ser necessário, conforme a versão do aparelho.
+
+### Desbloqueio e root
+
+Faça backup antes de desbloquear o bootloader. Em aparelhos Samsung, o desbloqueio normalmente exige ativar as opções do desenvolvedor e o desbloqueio de OEM, remover contas para evitar o bloqueio FRP, confirmar o desbloqueio no modo Download e formatar o aparelho. Use somente o firmware correto para o modelo e a revisão do bootloader. O procedimento de instalação do Magisk também pode exigir uma nova formatação.
+
+O root em aparelhos Samsung pode alterar permanentemente o indicador de garantia Knox e afetar o Samsung Pay, a Pasta Segura e a disponibilidade de aplicativos de streaming. Consulte a documentação do fabricante e do Magisk antes de alterar o sistema. A tela de vídeo na central deve ser utilizada com o veículo estacionado.
+
+Para visualizar o conceito da interface no computador, abra [docs/preview.html](docs/preview.html) localmente no navegador. A prévia é uma simulação visual e não reproduz vídeos.
+
+## Código-fonte e compilação
+
+A versão AutoBox é a configuração padrão do projeto. Requisitos: JDK 21, Android SDK Platform 36, Build Tools 36 e o Gradle Wrapper fornecido pelo repositório.
+
+No Windows:
+
+```powershell
+$env:ANDROID_HOME = 'C:\Android\Sdk'
+$env:JAVA_HOME = 'C:\Java\jdk-21'
+$env:NO_GS = 'true'
+.\gradlew.bat :fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a
 ```
 
-### Clone the repository
+No Linux/macOS:
+
 ```bash
-git clone --recurse-submodules https://github.com/AndreyPavlenko/Fermata.git
-cd Fermata
+export ANDROID_HOME=/path/to/android-sdk
+export JAVA_HOME=/path/to/jdk-21
+export NO_GS=true
+./gradlew :fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a
 ```
 
-### Build AAB
-```bash
-./gradlew bundleAutoRelease -PAPP_ID_SFX=.type.your.pkg.sfx.here
-find $PWD -name *.aab
-```
+O APK universal fica em `fermata/build/outputs/apk_from_bundle/autoRelease/`. A edição AutoBox inclui os módulos web/YouTube e ExoPlayer; o código dos complementos opcionais do upstream permanece no repositório. Use `-PFERMATA_FULL_BUILD` para incluir os complementos originais.
 
-### Build APK
-```bash
-./gradlew bundleAutoRelease -PAPP_ID_SFX=.type.your.pkg.sfx.here
-find $PWD -name *.apk
-```
+As atualizações do AutoBox são disponibilizadas pelas Releases deste repositório.
 
-### Building in docker
-```bash
-docker run -ti --name Fermata andreypavlenko/fermata
-```
-Enter the requested key alias and password, when prompted.
-Build the required package using the above commands.
-To copy the built package to the host machine, open a new terminal and run:
-```bash
-docker cp Fermata:/home/mobiledevops/Fermata/fermata/build/outputs/bundle/autoRelease/ .
-```
+Para distribuir uma compilação própria, configure um arquivo `local.properties` com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`, apontando para sua chave de assinatura. O arquivo e a chave ficam fora do Git. A chave padrão do upstream serve apenas para compilações de desenvolvimento.
 
+## Licença e créditos
 
-## Donation
-If you like the application, please consider making a donation:
+AutoBox é distribuído sob a **GNU General Public License, versão 3** ([LICENSE](LICENSE)). O autor do projeto original é Andrey Pavlenko e demais contribuidores do Fermata. A documentação original foi preservada em [README.upstream.md](README.upstream.md). O histórico Git e os avisos de direitos autorais do código foram mantidos.
 
-[PayPal](https://www.paypal.com/donate/?hosted_button_id=NP5Q3YDSCJ98N)
-
-[CloudTips](https://pay.cloudtips.ru/p/a03a73da)
-
-[Yandex Money](https://money.yandex.ru/to/410014661137336)
+As alterações deste fork estão descritas em [CHANGELOG.md](CHANGELOG.md). O código-fonte correspondente aos APKs publicados fica neste repositório, identificado pela tag de cada versão. AutoBox é um projeto independente e não é afiliado ao Fermata, Google, Nissan ou aos serviços de streaming citados. Os nomes de terceiros identificam aplicativos compatíveis ou que precisam ser testados.

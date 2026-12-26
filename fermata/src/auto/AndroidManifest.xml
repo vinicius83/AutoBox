@@ -28,7 +28,7 @@
     </queries>
 
 
-    <application android:icon="@drawable/launcher">
+    <application android:icon="${appIcon}">
         <meta-data
             android:name="xposedmodule"
             android:value="true" />
@@ -61,6 +61,7 @@
 
         <service
             android:name="me.aap.fermata.auto.MirrorService"
+            android:enabled="${legacyMirrorServicesEnabled}"
             android:exported="true"
             android:icon="@drawable/mirror"
             android:label="@string/mirror_service_name"
@@ -75,6 +76,7 @@
 
         <service
             android:name="me.aap.fermata.auto.MirrorServiceFS"
+            android:enabled="${legacyMirrorServicesEnabled}"
             android:exported="true"
             android:icon="@drawable/mirror_fs"
             android:label="@string/mirror_fs_service_name"

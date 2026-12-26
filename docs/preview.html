@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia do AutoBox</title>
+<style>
+  :root { color-scheme: dark; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #080a0e; color: #f0f3f9; display: grid; place-items: center; padding: 22px; }
+  main { width: min(100%, 850px); }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  h1 { font-size: 19px; font-weight: 650; margin: 0; }
+  header span { color: #a7afc0; font-size: 13px; }
+  .frame { aspect-ratio: 800/480; width: 100%; overflow: hidden; position: relative; border: 1px solid #343b4a; border-radius: 14px; background: #10141c; box-shadow: 0 12px 50px #0008; }
+  .nav-preview { position: absolute; left: 0; top: 0; bottom: 0; width: 45%; background: #273b39; border-right: 1px solid #556466; overflow: hidden; }
+  .nav-preview[hidden] { display: none; }
+  .nav-preview svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; }
+  .nav-label { position: absolute; left: 8px; top: 8px; border-radius: 8px; background: #111c22e8; color: #f0f3f9; padding: 8px 10px; font-size: clamp(10px, 2vw, 16px); }
+  .frame.split .grid, .frame.split .player { left: 45%; }
+  .frame.split .grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, minmax(64px, 1fr)); gap: 7px; padding: 8px; overflow-y: auto; }
+  .frame.split .tile { font-size: clamp(10px, 1.9vw, 16px); gap: 6px; border-radius: 12px; }
+  .frame.split .mark { width: clamp(23px, 4.3vw, 42px); height: clamp(23px, 4.3vw, 42px); font-size: clamp(12px, 2.8vw, 24px); }
+  .frame.split .transport { gap: 7px; }
+  .frame.split .transport button { width: clamp(28px, 6vw, 43px); }
+  .grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; padding: 14px; }
+  button { border: 0; font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #81c7ff; outline-offset: 3px; }
+  .tile { background: #263247; border-radius: 18px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: clamp(7px, 2vw, 16px); font-size: clamp(12px, 2.5vw, 22px); font-weight: 650; transition: background .15s, transform .15s; }
+  .tile:hover { background: #344660; transform: translateY(-1px); }
+  .mark { height: clamp(34px, 7vw, 61px); width: clamp(34px, 7vw, 61px); border-radius: 14px; display: grid; place-items: center; font-size: clamp(16px, 4vw, 30px); font-weight: 750; color: white; }
+  .yt { background: #e62735; }
+  .nf { background: #181b20; color: #ff334e; }
+  .ds { background: #173d8d; }
+  .hb { background: #3c2d80; }
+  .cr { background: #c95d18; }
+  .pl { background: #536c91; }
+  .player { position: absolute; inset: 0; background: #090b0f; display: grid; place-items: center; cursor: pointer; }
+  .player[hidden], .grid[hidden], .controls[hidden] { display: none; }
+  .idle { color: #a2a9b6; text-align: center; padding: 20px; line-height: 1.4; font-size: clamp(12px,2.2vw,19px); }
+  .idle strong { display: block; color: #f4f5f7; margin-bottom: 6px; font-size: clamp(20px,3.5vw,31px); }
+  .controls { display: grid; gap: 8px; position: absolute; inset: auto 0 0; padding: 14px 18px; background: #141b28f2; border-top: 1px solid #364050; cursor: default; }
+  .transport { display: flex; gap: 18px; justify-content: center; align-items: center; }
+  .transport button { width: 53px; height: 38px; border-radius: 8px; background: #293a54; font-size: 21px; }
+  .timeline { width: 100%; accent-color: #dce7ff; cursor: pointer; }
+  .back { position: absolute; top: 13px; left: 13px; padding: 9px 14px; border-radius: 8px; background: #253247d9; font-weight: 650; }
+  footer { color: #a7afc0; font-size: 13px; margin-top: 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  footer button { padding: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AutoBox</h1>
+    <span>Prévia visual · 800 × 480</span>
+  </header>
+  <div class="frame" id="frame">
+    <div class="nav-preview" id="navPreview" hidden aria-label="Representação de um painel de navegação">
+      <svg viewBox="0 0 300 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-30 40 340 300 M-10 120 330 380 M-20 240 330 500 M80-20 80 520 M230-20 230 520" fill="none" stroke="#768780" stroke-width="13"/>
+        <path d="M-20 390 320 170 M-40 310 280 90" fill="none" stroke="#b5b6a9" stroke-width="11"/>
+        <path d="M80 490 V290 L230 170 V-20" fill="none" stroke="#83b8f3" stroke-width="10"/>
+        <circle cx="80" cy="342" r="12" fill="#d7e9fa" stroke="#1d355d" stroke-width="3"/>
+      </svg>
+      <div class="nav-label">Navegação · prévia</div>
+    </div>
+    <div class="grid" id="grid">
+      <button class="tile" data-app="YouTube"><span class="mark yt" aria-hidden="true">▶</span>YouTube</button>
+      <button class="tile" data-app="Netflix"><span class="mark nf" aria-hidden="true">N</span>Netflix</button>
+      <button class="tile" data-app="Disney+"><span class="mark ds" aria-hidden="true">D+</span>Disney+</button>
+      <button class="tile" data-app="HBO Max"><span class="mark hb" aria-hidden="true">H</span>HBO Max</button>
+      <button class="tile" data-app="Crunchyroll"><span class="mark cr" aria-hidden="true">C</span>Crunchyroll</button>
+      <button class="tile" data-app="Player"><span class="mark pl" aria-hidden="true">♪</span>Player</button>
+    </div>
+    <div class="player" id="player" hidden tabindex="0" aria-label="Simulação da área de reprodução. Toque para alternar controles.">
+      <div class="idle"><strong id="appName"></strong><span id="appMessage"></span></div>
+      <button class="back" id="back" hidden>‹ Apps</button>
+      <div class="controls" id="controls" hidden>
+        <input class="timeline" type="range" min="0" max="100" value="35" aria-label="Progresso simulado">
+        <div class="transport">
+          <button id="prev" aria-label="Anterior">⏮</button>
+          <button id="toggle" aria-label="Pausar">⏸</button>
+          <button id="next" aria-label="Próximo">⏭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><span>Selecione um app. No player, toque na imagem para mostrar ou ocultar os controles.</span><button id="split" aria-pressed="false">Simular tela dividida</button><button id="reset">Voltar ao menu</button></footer>
+</main>
+<script>
+  const grid = document.getElementById('grid'), player = document.getElementById('player');
+  const controls = document.getElementById('controls'), back = document.getElementById('back');
+  const toggle = document.getElementById('toggle'), timeline = document.querySelector('.timeline');
+  const appName = document.getElementById('appName'), appMessage = document.getElementById('appMessage');
+  let playing = true, internal = true;
+  function home() { grid.hidden = false; player.hidden = true; controls.hidden = true; back.hidden = true; }
+  function openApp(name) {
+    internal = name === 'YouTube' || name === 'Player';
+    appName.textContent = name;
+    appMessage.textContent = internal
+      ? 'Área do vídeo (simulação visual)'
+      : 'O APK real solicita o espelhamento e abre o aplicativo no M52.';
+    playing = true; toggle.textContent = '⏸'; toggle.setAttribute('aria-label','Pausar');
+    timeline.value = 35; grid.hidden = true; player.hidden = false; controls.hidden = true; back.hidden = true; player.focus();
+  }
+  function toggleControls() { const show = back.hidden; back.hidden = !show; controls.hidden = !show || !internal; }
+  for (const tile of grid.querySelectorAll('button')) tile.addEventListener('click', () => openApp(tile.dataset.app));
+  player.addEventListener('click', e => { if (!e.target.closest('button, input, .controls')) toggleControls(); });
+  player.addEventListener('keydown', e => { if (e.target === player && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleControls(); } });
+  back.addEventListener('click', home); document.getElementById('reset').addEventListener('click', home);
+  document.getElementById('split').addEventListener('click', e => {
+    const split = document.getElementById('frame').classList.toggle('split');
+    document.getElementById('navPreview').hidden = !split;
+    e.currentTarget.setAttribute('aria-pressed', String(split));
+    e.currentTarget.textContent = split ? 'Simular tela inteira' : 'Simular tela dividida';
+  });
+  toggle.addEventListener('click', () => { playing = !playing; toggle.textContent = playing ? '⏸' : '▶'; toggle.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir'); });
+  document.getElementById('prev').addEventListener('click', () => timeline.value = Math.max(0, +timeline.value - 10));
+  document.getElementById('next').addEventListener('click', () => timeline.value = Math.min(100, +timeline.value + 10));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') home(); });
+</script>
+</body>
+</html>

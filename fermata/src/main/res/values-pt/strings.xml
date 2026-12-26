@@ -364,6 +364,9 @@
     <string name="prefs_not_found">Não foram encontradas preferências</string>
     <string name="open_log">Abrir arquivo de registro</string>
     <string name="unlock_phone_and_grant">Desbloqueie o telefone e conceda as permissões solicitadas.</string>
+    <string name="screen_capture_failed">Não foi possível iniciar o espelhamento. Abra o Fermata no telefone, confira as permissões e reabra o Mirror.</string>
+    <string name="streaming_app_missing">Instale este aplicativo no celular primeiro.</string>
+    <string name="streaming_app_open_failed">Não foi possível abrir o aplicativo. Abra-o diretamente no celular.</string>
     <string name="screen_capture_rejected">Solicitação de captura de tela rejeitada.</string>
     <string name="accessibility_dsc">O serviço de acessibilidade é utilizado pelo Fermata Mirror para simular eventos de tela sensível ao toque.</string>
     <string name="media_projection_action_text">Iniciar agora</string>

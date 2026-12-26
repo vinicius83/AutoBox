@@ -14,7 +14,7 @@ public class CarService extends CarActivityService {
 
 	@Override
 	public Class<? extends CarActivity> getCarActivity() {
-		return MainCarActivity.class;
+		return StreamingCarActivity.class;
 	}
 
 	@Override
@@ -27,7 +27,10 @@ public class CarService extends CarActivityService {
 	public void onDestroy() {
 		Log.d("Destroying CarService: " + this);
 		FermataMediaServiceConnection s = MainCarActivity.service;
-		if (s == null) return;
+		if (s == null) {
+			super.onDestroy();
+			return;
+		}
 		MainCarActivity.service = null;
 		MediaSessionCallback cb = s.getMediaSessionCallback();
 		if ((cb != null) && cb.isPlaying()) cb.onPause();

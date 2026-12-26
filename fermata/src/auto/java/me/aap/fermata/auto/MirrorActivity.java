@@ -24,6 +24,7 @@ import android.view.animation.AnimationUtils;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -40,12 +41,16 @@ import me.aap.utils.concurrent.ReschedulableTask;
  * @author Andrey Pavlenko
  */
 public class MirrorActivity extends CarActivity implements SurfaceHolder.Callback {
+	static final String EXTRA_STREAMING_PACKAGE = "fermata.streaming.package";
 	private MirrorDisplay md;
 	private SurfaceContainer sc;
+	private String streamingPackage;
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		streamingPackage = getIntent() == null ? null :
+				getIntent().getStringExtra(EXTRA_STREAMING_PACKAGE);
 		md = MirrorDisplay.get();
 		MainActivityDelegate.setTheme(this, true);
 		var s = new SurfaceView(this);
@@ -92,6 +97,7 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		sc = new SurfaceContainer(h.getSurface(), r.width(), r.height(),
 				getResources().getDisplayMetrics().densityDpi);
 		md.setSurface(sc);
+		openStreamingAppWhenReady();
 	}
 
 	@Override
@@ -99,6 +105,28 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		sc = new SurfaceContainer(h.getSurface(), width, height,
 				getResources().getDisplayMetrics().densityDpi);
 		md.setSurface(sc);
+		openStreamingAppWhenReady();
+	}
+
+	private void openStreamingAppWhenReady() {
+		String pkg = streamingPackage;
+		if (pkg == null) return;
+		streamingPackage = null;
+		md.whenSessionReady(() -> {
+			if ((md == null) || (sc == null)) return;
+			var app = FermataApplication.get();
+			var intent = app.getPackageManager().getLaunchIntentForPackage(pkg);
+			if (intent == null) {
+				Toast.makeText(app, R.string.streaming_app_missing, Toast.LENGTH_LONG).show();
+				return;
+			}
+			try {
+				intent.addFlags(FLAG_ACTIVITY_NEW_TASK);
+				app.startActivity(intent);
+			} catch (Exception err) {
+				Toast.makeText(app, R.string.streaming_app_open_failed, Toast.LENGTH_LONG).show();
+			}
+		});
 	}
 
 	@Override

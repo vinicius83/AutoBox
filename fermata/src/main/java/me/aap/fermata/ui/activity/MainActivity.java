@@ -164,7 +164,7 @@ public class MainActivity extends SplitCompatActivityBase
 	}
 
 	public FutureSupplier<?> uninstallControl() {
-		if (!BuildConfig.AUTO) return completedVoid();
+		if (!BuildConfig.AUTO || BuildConfig.AUTOBOX) return completedVoid();
 
 		var pkgName = "me.aap.fermata.auto.control.dear.google.why";
 		if (!isPackageInstalled(this, pkgName)) return completedVoid();
@@ -177,7 +177,7 @@ public class MainActivity extends SplitCompatActivityBase
 	}
 
 	public void checkUpdates() {
-		if (!BuildConfig.AUTO) return;
+		if (!BuildConfig.AUTO || BuildConfig.AUTOBOX) return;
 
 		PreferenceStore ps = FermataApplication.get().getPreferenceStore();
 		Pref<Supplier<String[]>> deletePref = sa("DELETE_ON_STARTUP", new String[0]);

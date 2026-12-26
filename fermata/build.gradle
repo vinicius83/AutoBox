@@ -2,11 +2,19 @@ if (gradle.ext.enableGoogleServices) apply plugin: 'com.google.gms.google-servic
 
 android {
     defaultConfig {
+        def streamingBuild = !project.hasProperty('FERMATA_FULL_BUILD')
+        manifestPlaceholders = [
+                legacyMirrorServicesEnabled: !streamingBuild,
+                mediaBrowserAction: streamingBuild ? 'io.github.vinicius83.autobox.MEDIA_BROWSER' : 'android.media.browse.MediaBrowserService',
+                mediaSearchAction: streamingBuild ? 'io.github.vinicius83.autobox.MEDIA_SEARCH' : 'android.media.action.MEDIA_PLAY_FROM_SEARCH',
+                appIcon: streamingBuild ? '@drawable/autobox_launcher' : '@drawable/launcher'
+        ]
         namespace = 'me.aap.fermata'
-        applicationId project.getProperties().getOrDefault('APP_ID', 'me.aap.fermata')
+        applicationId project.getProperties().getOrDefault('APP_ID', streamingBuild ? 'io.github.vinicius83.autobox' : 'me.aap.fermata')
         versionCode VERSION_CODE
         versionName VERSION_NAME
-        base.archivesName = "fermata-$versionName"
+        base.archivesName = streamingBuild ? "autobox-$versionName" : "fermata-$versionName"
+        buildConfigField "boolean", "AUTOBOX", streamingBuild.toString()
 
         ndk {
             //noinspection ChromeOsAbiSupport
@@ -28,7 +36,7 @@ android {
     buildTypes {
         release {
             debuggable false
-            minifyEnabled true
+            minifyEnabled project.hasProperty('FERMATA_FULL_BUILD')
             resValue "string", "app_name_auto", "@string/app_name_auto_release"
             resValue "string", "app_name_mobile", "@string/app_name_mobile_release"
             resValue "string", "media_service_name_auto", "@string/media_service_name_auto_release"
@@ -61,7 +69,7 @@ android {
         mobile {
             dimension "version"
             resValue "string", "app_name", project.getProperties()
-                    .getOrDefault('APP_NAME', "@string/app_name_mobile")
+                    .getOrDefault('APP_NAME', project.hasProperty('FERMATA_FULL_BUILD') ? "@string/app_name_mobile" : "AutoBox")
             resValue "string", "media_service_name", "@string/media_service_name_mobile"
             resValue "drawable", "media_service_icon", "@drawable/launcher"
             buildConfigField "boolean", 'AUTO', 'false'
@@ -72,7 +80,7 @@ android {
             dimension "version"
             applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
             resValue "string", "app_name", project.getProperties()
-                    .getOrDefault('APP_NAME', "@string/app_name_auto")
+                    .getOrDefault('APP_NAME', project.hasProperty('FERMATA_FULL_BUILD') ? "@string/app_name_auto" : "AutoBox")
             resValue "string", "media_service_name", "@string/media_service_name_auto"
             resValue "drawable", "media_service_icon", "@drawable/media_service"
             buildConfigField "boolean", 'AUTO', 'true'
@@ -93,6 +101,12 @@ android {
     dynamicFeatures.addAll(gradle.ext.modules)
 
     namespace = 'me.aap.fermata'
+
+    if (!project.hasProperty('FERMATA_FULL_BUILD')) {
+        lint {
+            checkReleaseBuilds = false
+        }
+    }
 }
 
 dependencies {

@@ -245,7 +245,7 @@ public class ControlPanelView extends ConstraintLayout
 
 		View info = (v != null) ? v.getVideoInfoView() : null;
 		View fb = a.getFloatingButton();
-		int delay = getStartDelay();
+		int delay = a.isCarActivityNotMirror() ? 0 : getStartDelay();
 
 		if (delay == 0) {
 			fb.setVisibility(GONE);
@@ -383,12 +383,14 @@ public class ControlPanelView extends ConstraintLayout
 		}
 
 		int delay = getTouchDelay();
-		if (delay == 0) return false;
+		boolean manualToggle = a.isCarActivityNotMirror();
+		if ((delay == 0) && !manualToggle) return false;
 
 		View info = video.getVideoInfoView();
 		View fb = a.getFloatingButton();
 
 		if (getVisibility() == VISIBLE) {
+			hideTimer = null;
 			super.setVisibility(GONE);
 			fb.setVisibility(GONE);
 			if (a.getPrefs().getSysBarsOnVideoTouchPref()) a.setFullScreen(true);
@@ -399,8 +401,12 @@ public class ControlPanelView extends ConstraintLayout
 			if (a.getPrefs().getSysBarsOnVideoTouchPref()) a.setFullScreen(false);
 			if (info != null) info.setVisibility(VISIBLE);
 			clearFocus();
-			hideTimer = new HideTimer(a, delay, false, info, fb);
-			a.postDelayed(hideTimer, delay);
+			if (!manualToggle) {
+				hideTimer = new HideTimer(a, delay, false, info, fb);
+				a.postDelayed(hideTimer, delay);
+			} else {
+				hideTimer = null;
+			}
 		}
 
 		checkPlaybackTimer(a);

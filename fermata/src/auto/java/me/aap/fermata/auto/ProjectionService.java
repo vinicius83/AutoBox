@@ -108,20 +108,28 @@ public class ProjectionService extends Service {
 		var p = promise;
 		if (p != null) {
 			promise = null;
-			var ex = intent.getExtras();
+			var ex = intent == null ? null : intent.getExtras();
 			if (ex != null) {
 				Intent i;
 				if (SDK_INT >= VERSION_CODES.TIRAMISU) i = ex.getParcelable(CAPTURE_INTENT, Intent.class);
 				else i = (Intent) ex.get(CAPTURE_INTENT);
 				if (i != null) {
 					Log.i("Creating MediaProjection: ", i);
-					var mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-					p.complete(mpm.getMediaProjection(Activity.RESULT_OK, i));
+					try {
+						var mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+						p.complete(mpm.getMediaProjection(Activity.RESULT_OK, i));
+					} catch (Exception err) {
+						Log.e(err, "Failed to obtain MediaProjection");
+						p.completeExceptionally(err);
+						stopSelf();
+					}
+					return START_NOT_STICKY;
 				}
 			}
-			p.complete(null);
+			p.completeExceptionally(new IllegalStateException("Missing screen capture consent"));
+			stopSelf();
 		}
-		return super.onStartCommand(intent, flags, startId);
+		return START_NOT_STICKY;
 	}
 
 	@Override

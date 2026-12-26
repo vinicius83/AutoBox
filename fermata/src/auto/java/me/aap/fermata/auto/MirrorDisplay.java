@@ -164,6 +164,11 @@ public class MirrorDisplay {
 		drawMsg(oldSc, R.string.app_name);
 	}
 
+	void whenSessionReady(Runnable action) {
+		session.main().onSuccess(ready -> FermataApplication.get().getHandler()
+				.postDelayed(action, 500));
+	}
+
 	public void tap(float x, float y) {
 		var d = translate(x, y);
 		if (d != null) d.tap(dx, dy);
@@ -391,27 +396,26 @@ public class MirrorDisplay {
 					return;
 				}
 				Log.e(err, "Failed to create media projection");
-				retryCreateSession(p);
+				failCreateSession(p, err);
 			} else if (mp == null) {
 				Log.e("Failed to create media projection");
-				retryCreateSession(p);
+				failCreateSession(p, new IllegalStateException("No media projection returned"));
 			} else {
 				try {
 					p.complete(new Session(mp, this));
 				} catch (Exception ex) {
 					Log.e(ex, "Failed to create media projection");
-					retryCreateSession(p);
+					mp.stop();
+					failCreateSession(p, ex);
 				}
 			}
 		});
 	}
 
-	private void retryCreateSession(Promise<Session> p) {
-		FermataApplication.get().getHandler().schedule(() -> {
-			if (p.isDone()) return;
-			Log.i("Retrying to create media projection");
-			createSession(p);
-		}, 3000);
+	private void failCreateSession(Promise<Session> p, Throwable err) {
+		drawMsg(R.string.screen_capture_failed);
+		p.completeExceptionally(err);
+		cleanUp();
 	}
 
 	private void drawMsg(@StringRes int msg) {

@@ -24,7 +24,7 @@ if ((gradle.ext.localProps['storeFile'] == null ||
 }
 
 
-rootProject.name = 'Fermata Music Player'
+rootProject.name = 'AutoBox'
 include ':fermata'
 include ':utils'
 project(':utils').projectDir = file('depends/utils')
@@ -32,6 +32,10 @@ project(':utils').projectDir = file('depends/utils')
 file('modules').eachDir {
     def name = ':' + it.name
     if ((':gdrive' == name) && !gradle.ext.enableGoogleServices) return
+    // The dedicated M52 test build only needs the web/YouTube and video engines.
+    // Leave the standard build and all optional add-ons intact by default.
+    if (!gradle.startParameter.projectProperties.containsKey('FERMATA_FULL_BUILD') &&
+            !(name in [':web', ':exoplayer'])) return
     gradle.ext.modules.add(name)
     include name
     project(name).projectDir = it
