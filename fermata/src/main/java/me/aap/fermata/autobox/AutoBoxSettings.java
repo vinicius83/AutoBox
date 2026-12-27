@@ -1,11 +1,13 @@
 package me.aap.fermata.autobox;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 
@@ -80,98 +82,89 @@ public final class AutoBoxSettings {
 	}
 
 	private static List<Shortcut> allShortcuts(Context context) {
-		var result = new ArrayList<>(SHORTCUTS);
-		var p = prefs(context);
-		var packages = new ArrayList<>(p.getStringSet(CUSTOM, new HashSet<>()));
-		packages.sort(String::compareTo);
-		for (var pkg : packages) {
-			String name = p.getString(CUSTOM_NAME + pkg, pkg);
-			try {
-				var pm = context.getPackageManager();
-				name = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
-			} catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
-				// Keep the saved label if the app is temporarily uninstalled.
-			}
-			result.add(new Shortcut(CUSTOM_ID + pkg, name, pkg, 0, false));
+		var pm = context.getPackageManager();
+		var installed = new LinkedHashMap<String, String>();
+		var intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+		for (var info : pm.queryIntentActivities(intent, 0)) {
+			String pkg = info.activityInfo.packageName;
+			if (!pkg.equals(context.getPackageName()))
+				installed.putIfAbsent(pkg, info.loadLabel(pm).toString());
 		}
+		var result = new ArrayList<Shortcut>();
+		for (var shortcut : SHORTCUTS) {
+			boolean present = installed.remove(shortcut.pkg()) != null;
+			if (shortcut.pkg() == null || shortcut.player() || present) result.add(shortcut);
+		}
+		var discovered = new ArrayList<Shortcut>();
+		installed.forEach((pkg, name) -> discovered.add(new Shortcut(CUSTOM_ID + pkg, name, pkg, 0, false)));
+		discovered.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
+		result.addAll(discovered);
 		return result;
 	}
 
-	public static boolean addShortcut(Context context, String pkg, String name) {
-		if (pkg == null || pkg.equals(context.getPackageName()) ||
-				context.getPackageManager().getLaunchIntentForPackage(pkg) == null) return false;
-		var list = shortcuts(context);
-		if (list.stream().anyMatch(shortcut -> pkg.equals(shortcut.pkg()))) return false;
-		var p = prefs(context);
-		var packages = new HashSet<>(p.getStringSet(CUSTOM, new HashSet<>()));
-		packages.add(pkg);
-		var ids = new ArrayList<String>();
-		for (var shortcut : list) ids.add(shortcut.id());
-		ids.add(CUSTOM_ID + pkg);
-		p.edit().putStringSet(CUSTOM, packages).putString(CUSTOM_NAME + pkg, name)
-				.putString(ORDER, String.join(",", ids)).apply();
-		return true;
-	}
-
-	public static void removeShortcut(Context context, Shortcut shortcut) {
-		if (!shortcut.custom()) return;
-		var p = prefs(context);
-		var packages = new HashSet<>(p.getStringSet(CUSTOM, new HashSet<>()));
-		if (!packages.remove(shortcut.pkg())) return;
-		var hidden = new HashSet<>(p.getStringSet(DISABLED, new HashSet<>()));
-		hidden.remove(shortcut.id());
-		var ids = new ArrayList<String>();
-		for (var item : shortcuts(context)) {
-			if (!item.id().equals(shortcut.id())) ids.add(item.id());
-		}
-		if (ids.stream().allMatch(hidden::contains)) hidden.remove("mirror");
-		var edit = p.edit().putStringSet(CUSTOM, packages).remove(CUSTOM_NAME + shortcut.pkg())
-				.putStringSet(DISABLED, hidden).putString(ORDER, String.join(",", ids));
-		if (shortcut.id().equals(p.getString(START_APP, "menu"))) edit.putString(START_APP, "menu");
-		edit.apply();
-	}
-
 	public static List<Shortcut> enabledShortcuts(Context context) {
-		var result = shortcuts(context);
-		var hidden = prefs(context).getStringSet(DISABLED, new HashSet<>());
-		result.removeIf(shortcut -> hidden.contains(shortcut.id()));
+		return enabledShortcuts(context, shortcuts(context));
+	}
+
+	public static List<Shortcut> enabledShortcuts(Context context, List<Shortcut> shortcuts) {
+		var p = prefs(context);
+		var optedIn = p.getStringSet(CUSTOM, new HashSet<>());
+		var hidden = p.getStringSet(DISABLED, new HashSet<>());
+		var result = new ArrayList<>(shortcuts);
+		result.removeIf(shortcut -> hidden.contains(shortcut.id()) ||
+				(shortcut.custom() && !optedIn.contains(shortcut.pkg())));
 		if (result.isEmpty()) result.add(SHORTCUTS.get(2));
 		return result;
 	}
 
-	public static boolean enabled(Context context, String id) {
-		return !prefs(context).getStringSet(DISABLED, new HashSet<>()).contains(id);
-	}
-
-	public static boolean setEnabled(Context context, String id, boolean enabled) {
+	public static boolean setEnabled(Context context, Shortcut shortcut, boolean enabled) {
+		String id = shortcut.id();
 		var p = prefs(context);
 		var hidden = new HashSet<>(p.getStringSet(DISABLED, new HashSet<>()));
+		var optedIn = new HashSet<>(p.getStringSet(CUSTOM, new HashSet<>()));
 		if (enabled) hidden.remove(id);
 		else {
+			var active = enabledShortcuts(context);
+			if (active.size() == 1 && active.get(0).id().equals(id)) return false;
 			hidden.add(id);
-			if (shortcuts(context).stream().allMatch(shortcut -> hidden.contains(shortcut.id()))) return false;
 		}
-		var edit = p.edit().putStringSet(DISABLED, hidden);
+		if (shortcut.custom()) {
+			if (enabled) optedIn.add(shortcut.pkg());
+			else optedIn.remove(shortcut.pkg());
+		}
+		var edit = p.edit().putStringSet(DISABLED, hidden).putStringSet(CUSTOM, optedIn);
+		if (enabled) {
+			var order = new LinkedHashSet<>(Arrays.asList(p.getString(ORDER, "").split(",")));
+			order.remove("");
+			for (var item : enabledShortcuts(context)) order.add(item.id());
+			order.remove(id);
+			order.add(id);
+			edit.putString(ORDER, String.join(",", order));
+		}
 		if (!enabled && id.equals(p.getString(START_APP, "menu"))) edit.putString(START_APP, "menu");
 		edit.apply();
 		return true;
 	}
 
 	public static void move(Context context, int index, int direction) {
-		var list = shortcuts(context);
+		var list = enabledShortcuts(context);
 		int destination = index + direction;
 		if (index < 0 || index >= list.size() || destination < 0 || destination >= list.size()) return;
 		var shortcut = list.remove(index);
 		list.add(destination, shortcut);
-		var ids = new ArrayList<String>();
+		var ids = new LinkedHashSet<String>();
 		for (var item : list) ids.add(item.id());
+		var saved = prefs(context).getString(ORDER, "");
+		if (!saved.isEmpty()) ids.addAll(Arrays.asList(saved.split(",")));
 		prefs(context).edit().putString(ORDER, String.join(",", ids)).apply();
 	}
 
 	public static void resetShortcuts(Context context) {
 		var p = prefs(context);
 		var edit = p.edit().remove(ORDER).remove(DISABLED).remove(START_APP).remove(CUSTOM);
-		for (var pkg : p.getStringSet(CUSTOM, new HashSet<>())) edit.remove(CUSTOM_NAME + pkg);
+		for (var key : p.getAll().keySet()) {
+			if (key.startsWith(CUSTOM_NAME)) edit.remove(key);
+		}
 		edit.apply();
 	}
 }

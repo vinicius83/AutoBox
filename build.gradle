@@ -1,6 +1,6 @@
 ext {
-    VERSION_CODE = project.hasProperty('FERMATA_FULL_BUILD') ? libs.versions.appVersionCode.get().toInteger() : 5
-    VERSION_NAME = project.hasProperty('FERMATA_FULL_BUILD') ? libs.versions.appVersionName.get() : '0.1.4'
+    VERSION_CODE = project.hasProperty('FERMATA_FULL_BUILD') ? libs.versions.appVersionCode.get().toInteger() : 6
+    VERSION_NAME = project.hasProperty('FERMATA_FULL_BUILD') ? libs.versions.appVersionName.get() : '0.1.5'
     SDK_MIN_VERSION = libs.versions.sdkMin.get().toInteger()
     SDK_TARGET_VERSION = libs.versions.sdkTarget.get().toInteger()
     SDK_COMPILE_VERSION = libs.versions.sdkCompile.get().toInteger()

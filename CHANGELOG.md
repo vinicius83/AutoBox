@@ -1,5 +1,10 @@
 # Alterações do AutoBox
 
+## 2026-12-27 — AutoBox 0.1.5 (preview)
+
+- Detecção automática de aplicativos iniciáveis instalados, com busca e chaves de visibilidade na central.
+- Atalhos ativos ordenáveis, aplicativos ocultos disponíveis para ativação e preservação das escolhas anteriores.
+
 ## 2026-12-27 — AutoBox 0.1.4 (preview)
 
 - Adição de atalhos personalizados de aplicativos instalados, com busca, remoção, ordenação e escolha ao iniciar.

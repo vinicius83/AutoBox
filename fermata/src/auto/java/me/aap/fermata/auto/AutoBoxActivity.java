@@ -12,9 +12,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.SearchView;
 import android.widget.TextView;
@@ -55,6 +53,7 @@ public class AutoBoxActivity extends AppCompatActivity {
 	private ScrollView scroll;
 	private TextView connectionLabel;
 	private int selectedTab;
+	private String appSearchQuery = "";
 	private Integer connectionType;
 	private String rootStatus = "Acesso root ainda não verificado.";
 	private String updateStatus = "Confira as versões disponíveis no GitHub.";
@@ -111,7 +110,7 @@ public class AutoBoxActivity extends AppCompatActivity {
 	@Override
 	protected void onResume() {
 		super.onResume();
-		if (body != null && (selectedTab == 0 || selectedTab == 2)) renderBody();
+		if (body != null && (selectedTab == 0 || selectedTab == 1 || selectedTab == 2)) renderBody();
 	}
 
 	private void render() {
@@ -190,101 +189,24 @@ public class AutoBoxActivity extends AppCompatActivity {
 
 	private void renderApps() {
 		section("Atalhos do carro");
-		body.addView(text("Escolha o que aparece na central. Use as setas para ajustar a ordem.", 14, SUB, false));
-		var add = card();
-		action(add, "+ Adicionar aplicativo", this::chooseShortcut);
-		addCard(add);
-		var list = AutoBoxSettings.shortcuts(this);
-		for (int i = 0; i < list.size(); i++) {
-			int index = i;
-			var shortcut = list.get(i);
-			var row = card();
-			var top = new LinearLayout(this);
-			top.setGravity(Gravity.CENTER_VERTICAL);
-			var icon = new ImageView(this);
-			try {
-				icon.setImageDrawable(shortcut.pkg() == null ? getDrawable(R.drawable.autobox_launcher) :
-						getPackageManager().getApplicationIcon(shortcut.pkg()));
-			} catch (PackageManager.NameNotFoundException ignored) {
-				icon.setImageResource(R.drawable.autobox_launcher);
-			}
-			top.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
-			var labels = column();
-			labels.setPadding(dp(10), 0, dp(4), 0);
-			labels.addView(text(shortcut.label(this), 17, TEXT, true));
-			labels.addView(text(shortcut.pkg() == null || shortcut.player() ? "Integrado ao AutoBox" :
-					packageVersion(shortcut.pkg()) == null ? "Não instalado" : "Instalado", 12, SUB, false));
-			top.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-			var toggle = new SwitchCompat(this);
-			toggle.setContentDescription(shortcut.label(this));
-			toggle.setChecked(AutoBoxSettings.enabled(this, shortcut.id()));
-			toggle.setOnCheckedChangeListener((view, value) -> {
-				if (!AutoBoxSettings.setEnabled(this, shortcut.id(), value)) {
-					Toast.makeText(this, "Mantenha pelo menos um atalho ativo.", Toast.LENGTH_SHORT).show();
-					toggle.setChecked(true);
-				}
-			});
-			top.addView(toggle);
-			row.addView(top);
-			var order = new LinearLayout(this);
-			order.setGravity(Gravity.END);
-			if (shortcut.custom()) action(order, "Remover", () -> {
-				AutoBoxSettings.removeShortcut(this, shortcut);
-				renderBody();
-			});
-			reorderButton(order, "↑", i > 0, () -> move(index, -1));
-			reorderButton(order, "↓", i + 1 < list.size(), () -> move(index, 1));
-			row.addView(order);
-			addCard(row);
-		}
+		body.addView(text("Ative os aplicativos instalados que deseja ver na central.", 14, SUB, false));
+		var search = new SearchView(this);
+		search.setIconifiedByDefault(false);
+		search.setQueryHint("Buscar aplicativo");
+		search.setQuery(appSearchQuery, false);
+		body.addView(search);
 		var reset = card();
 		action(reset, "Restaurar atalhos padrão", () -> new AlertDialog.Builder(this)
 				.setTitle("Restaurar atalhos?")
-				.setMessage("Isso remove os atalhos adicionados e restaura a ordem e a visibilidade padrão.")
+				.setMessage("A ordem e a visibilidade dos atalhos voltarão ao padrão.")
 				.setNegativeButton("Cancelar", null)
 				.setPositiveButton("Restaurar", (dialog, which) -> {
 					AutoBoxSettings.resetShortcuts(this);
 					renderBody();
 				}).show());
 		addCard(reset);
-	}
-
-	private record AppChoice(String pkg, String name) {
-		@Override
-		public String toString() {
-			return name + "\n" + pkg;
-		}
-	}
-
-	private void chooseShortcut() {
-		var pm = getPackageManager();
-		var seen = new HashSet<String>();
-		seen.add(getPackageName());
-		for (var shortcut : AutoBoxSettings.shortcuts(this)) {
-			if (shortcut.pkg() != null) seen.add(shortcut.pkg());
-		}
-		var apps = new ArrayList<AppChoice>();
-		var intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-		for (var info : pm.queryIntentActivities(intent, 0)) {
-			String pkg = info.activityInfo.packageName;
-			if (seen.add(pkg)) apps.add(new AppChoice(pkg, info.loadLabel(pm).toString()));
-		}
-		apps.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
-		if (apps.isEmpty()) {
-			Toast.makeText(this, "Nenhum aplicativo novo disponível.", Toast.LENGTH_SHORT).show();
-			return;
-		}
-		var panel = column();
-		var search = new SearchView(this);
-		search.setIconifiedByDefault(false);
-		search.setQueryHint("Buscar aplicativo");
-		panel.addView(search);
-		var list = new ListView(this);
-		var adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>(apps));
-		list.setAdapter(adapter);
-		panel.addView(list, new LinearLayout.LayoutParams(-1, dp(320)));
-		var dialog = new AlertDialog.Builder(this).setTitle("Adicionar aplicativo")
-				.setView(panel).setNegativeButton("Cancelar", null).create();
+		var rows = column();
+		body.addView(rows);
 		search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
 			@Override
 			public boolean onQueryTextSubmit(String query) {
@@ -294,27 +216,104 @@ public class AutoBoxActivity extends AppCompatActivity {
 
 			@Override
 			public boolean onQueryTextChange(String query) {
-				String filter = query.toLowerCase(Locale.ROOT);
-				adapter.clear();
-				for (var app : apps) {
-					if (app.toString().toLowerCase(Locale.ROOT).contains(filter)) adapter.add(app);
-				}
+				appSearchQuery = query;
+				renderAppRows(rows);
 				return true;
 			}
 		});
-		list.setOnItemClickListener((parent, view, position, id) -> {
-			var app = adapter.getItem(position);
-			if (app != null && AutoBoxSettings.addShortcut(this, app.pkg(), app.name())) {
-				dialog.dismiss();
-				renderBody();
-				scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
-				Toast.makeText(this, "Atalho adicionado.", Toast.LENGTH_SHORT).show();
-			} else {
-				Toast.makeText(this, "Não foi possível adicionar este aplicativo.", Toast.LENGTH_SHORT).show();
+		renderAppRows(rows);
+	}
+
+	private void renderAppRows(LinearLayout rows) {
+		rows.removeAllViews();
+		var all = AutoBoxSettings.shortcuts(this);
+		var active = AutoBoxSettings.enabledShortcuts(this, all);
+		var enabledIds = new HashSet<String>();
+		for (var shortcut : active) enabledIds.add(shortcut.id());
+		String filter = appSearchQuery.trim().toLowerCase(Locale.ROOT);
+		var inactive = new ArrayList<AutoBoxSettings.Shortcut>();
+		for (var shortcut : all) {
+			if (!enabledIds.contains(shortcut.id())) inactive.add(shortcut);
+		}
+		inactive.sort((a, b) -> a.label(this).compareToIgnoreCase(b.label(this)));
+		boolean found = false;
+		for (int i = 0; i < active.size(); i++) {
+			var shortcut = active.get(i);
+			if (!matchesApp(shortcut, filter)) continue;
+			if (!found) rows.addView(text("Na central", 18, TEXT, true));
+			found = true;
+			addAppRow(rows, shortcut, true, i, active.size());
+		}
+		boolean foundInactive = false;
+		for (var shortcut : inactive) {
+			if (!matchesApp(shortcut, filter)) continue;
+			if (!foundInactive) rows.addView(text("Ocultos", 18, TEXT, true));
+			foundInactive = true;
+			addAppRow(rows, shortcut, false, -1, 0);
+		}
+		if (!found && !foundInactive) rows.addView(text("Nenhum aplicativo encontrado.", 14, SUB, false));
+	}
+
+	private boolean matchesApp(AutoBoxSettings.Shortcut shortcut, String filter) {
+		return shortcut.label(this).toLowerCase(Locale.ROOT).contains(filter) ||
+				(shortcut.pkg() != null && shortcut.pkg().toLowerCase(Locale.ROOT).contains(filter));
+	}
+
+	private void addAppRow(LinearLayout rows, AutoBoxSettings.Shortcut shortcut, boolean enabled,
+						   int index, int activeCount) {
+		var row = card();
+		var top = new LinearLayout(this);
+		top.setGravity(Gravity.CENTER_VERTICAL);
+		var icon = new ImageView(this);
+		try {
+			icon.setImageDrawable(shortcut.pkg() == null ? getDrawable(shortcut.player() ?
+					R.drawable.autobox_launcher : R.drawable.mirror) :
+					getPackageManager().getApplicationIcon(shortcut.pkg()));
+		} catch (PackageManager.NameNotFoundException ignored) {
+			icon.setImageResource(R.drawable.autobox_launcher);
+		}
+		top.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
+		var labels = column();
+		labels.setPadding(dp(10), 0, dp(4), 0);
+		labels.addView(text(shortcut.label(this), 17, TEXT, true));
+		if (shortcut.pkg() == null || shortcut.player())
+			labels.addView(text("Integrado ao AutoBox", 12, SUB, false));
+		top.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+		var toggle = new SwitchCompat(this);
+		toggle.setContentDescription(shortcut.label(this));
+		toggle.setChecked(enabled);
+		toggle.setOnCheckedChangeListener((view, value) -> {
+			if (!AutoBoxSettings.setEnabled(this, shortcut, value)) {
+				Toast.makeText(this, "Mantenha pelo menos um atalho ativo.", Toast.LENGTH_SHORT).show();
+				toggle.setChecked(true);
+				return;
 			}
+			refreshAppRows(rows);
 		});
-		dialog.show();
-		search.clearFocus();
+		top.addView(toggle);
+		row.addView(top);
+		if (enabled) {
+			var order = new LinearLayout(this);
+			order.setGravity(Gravity.END);
+			reorderButton(order, "↑", index > 0, () -> {
+				AutoBoxSettings.move(this, index, -1);
+				refreshAppRows(rows);
+			});
+			reorderButton(order, "↓", index + 1 < activeCount, () -> {
+				AutoBoxSettings.move(this, index, 1);
+				refreshAppRows(rows);
+			});
+			row.addView(order);
+		}
+		var lp = new LinearLayout.LayoutParams(-1, -2);
+		lp.setMargins(0, 0, 0, dp(9));
+		rows.addView(row, lp);
+	}
+
+	private void refreshAppRows(LinearLayout rows) {
+		int position = scroll.getScrollY();
+		renderAppRows(rows);
+		scroll.post(() -> scroll.scrollTo(0, position));
 	}
 
 	private void renderSettings() {
@@ -471,13 +470,6 @@ public class AutoBoxActivity extends AppCompatActivity {
 	private String packageVersion(String pkg) {
 		try { return getPackageManager().getPackageInfo(pkg, 0).versionName; }
 		catch (PackageManager.NameNotFoundException ignored) { return null; }
-	}
-
-	private void move(int index, int direction) {
-		int position = scroll.getScrollY();
-		AutoBoxSettings.move(this, index, direction);
-		renderBody();
-		scroll.post(() -> scroll.scrollTo(0, position));
 	}
 
 	private void permission(LinearLayout card, String label, boolean allowed, String action, boolean packageUri) {
