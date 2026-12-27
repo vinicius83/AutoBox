@@ -35,6 +35,10 @@ O ambiente usado como referência foi um **Samsung Galaxy M52 5G (SM-M526B), And
 6. APK AutoBox instalado a partir das [Releases](https://github.com/vinicius83/AutoBox/releases). No gerenciador do LSPosed, ative o módulo AutoBox e selecione Android Auto como escopo. Reinicie o celular e confira se AutoBox aparece em **Android Auto → Personalizar acesso rápido**.
 7. Instale os aplicativos de streaming desejados pela loja oficial. Ao iniciar o espelhamento, conceda as permissões solicitadas e confirme o compartilhamento de tela. Para controle por toque, o serviço de acessibilidade ou uma autorização de superusuário ao AutoBox pode ser necessário, conforme a versão do aparelho.
 
+### Autorização de superusuário do AutoBox
+
+No painel do celular, toque em **Verificar root, Zygisk e LSPosed** e permita a solicitação do Magisk. Se o acesso for negado, use **Abrir Magisk**, vá à aba **SuperUsuário** e habilite AutoBox caso esteja listado. Volte ao AutoBox e repita a verificação.
+
 ### Desbloqueio e root
 
 Faça backup antes de desbloquear o bootloader. Em aparelhos Samsung, o desbloqueio normalmente exige ativar as opções do desenvolvedor e o desbloqueio de OEM, remover contas para evitar o bloqueio FRP, confirmar o desbloqueio no modo Download e formatar o aparelho. Use somente o firmware correto para o modelo e a revisão do bootloader. O procedimento de instalação do Magisk também pode exigir uma nova formatação.

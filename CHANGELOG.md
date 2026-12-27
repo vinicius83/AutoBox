@@ -1,5 +1,9 @@
 # Alterações do AutoBox
 
+## 2026-12-27 — AutoBox 0.1.3 (preview)
+
+- Diagnóstico de root explica como autorizar o AutoBox no Magisk, aguarda a confirmação e oferece acesso direto ao gerenciador quando disponível.
+
 ## 2026-12-27 — AutoBox 0.1.2 (preview)
 
 - Painel de configuração no celular com quatro abas e diagnóstico de conexão, permissões e dependências.

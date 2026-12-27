@@ -43,6 +43,7 @@ public class AutoBoxActivity extends AppCompatActivity {
 	private static final int SUB = 0xffa8b9ca;
 	private static final int ACCENT = 0xff55d6be;
 	private static final String AA = "com.google.android.projection.gearhead";
+	private static final String MAGISK = "com.topjohnwu.magisk";
 	private final String[] tabs = {"Início", "Aplicativos", "Configurações", "Sobre"};
 	private LinearLayout body;
 	private LinearLayout nav;
@@ -53,6 +54,7 @@ public class AutoBoxActivity extends AppCompatActivity {
 	private String rootStatus = "Acesso root ainda não verificado.";
 	private String updateStatus = "Confira as versões disponíveis no GitHub.";
 	private boolean busyRoot;
+	private boolean rootAuthorized;
 	private boolean busyUpdate;
 
 	@Override
@@ -158,10 +160,14 @@ public class AutoBoxActivity extends AppCompatActivity {
 		var system = card();
 		String aaVersion = packageVersion(AA);
 		status(system, "Android Auto", aaVersion == null ? "Não encontrado" : aaVersion, aaVersion != null && !aaVersion.contains("stub"));
-		String magisk = packageVersion("com.topjohnwu.magisk");
+		String magisk = packageVersion(MAGISK);
 		status(system, "Magisk", magisk == null ? "App não identificado" : magisk, magisk != null);
 		system.addView(text(rootStatus, 13, SUB, false));
 		action(system, busyRoot ? "Verificando…" : "Verificar root, Zygisk e LSPosed", this::checkRoot);
+		if (!rootAuthorized && !busyRoot) {
+			system.addView(text("Ao verificar, toque em Permitir na solicitação do Magisk. Se o acesso for negado, abra Magisk → SuperUsuário, habilite AutoBox (se estiver listado), volte e verifique novamente.", 13, SUB, false));
+			if (magisk != null) action(system, "Abrir Magisk", this::openMagisk);
+		}
 		addCard(system);
 
 		section("Permissões");
@@ -287,24 +293,26 @@ public class AutoBoxActivity extends AppCompatActivity {
 	private void checkRoot() {
 		if (busyRoot) return;
 		busyRoot = true;
-		rootStatus = "Verificando autorização de superusuário…";
+		rootStatus = "Aguardando acesso de superusuário. Se o Magisk solicitar, toque em Permitir.";
 		renderBody();
 		new Thread(() -> {
 			String result;
+			boolean authorized = false;
 			Process process = null;
 			try {
 				process = new ProcessBuilder("su", "-c",
 						"id; magisk -v; magisk --sqlite \"SELECT value FROM settings WHERE key='zygisk';\"; ps -A | grep -Ei '[l]spd|[l]sposed'")
 						.redirectErrorStream(true).start();
-				if (!process.waitFor(8, TimeUnit.SECONDS)) {
+				if (!process.waitFor(45, TimeUnit.SECONDS)) {
 					process.destroy();
-					result = "Root não autorizado ou solicitação pendente no Magisk.";
+					result = "Tempo de autorização esgotado. Verifique o Magisk e tente novamente.";
 				} else {
 					String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-					result = output.contains("uid=0") ?
+					authorized = output.contains("uid=0");
+					result = authorized ?
 							"Root autorizado\nZygisk: " + (output.contains("value=1") ? "habilitado" : "não confirmado")
 							+ "\nLSPosed: " + (output.toLowerCase().contains("lspd") || output.toLowerCase().contains("lsposed") ? "processo detectado" : "não confirmado")
-							: "Root não autorizado para o AutoBox.";
+							: "O Magisk não concedeu acesso root ao AutoBox.";
 				}
 			} catch (Exception ignored) {
 				result = "Acesso root indisponível para o AutoBox.";
@@ -312,8 +320,20 @@ public class AutoBoxActivity extends AppCompatActivity {
 				if (process != null && process.isAlive()) process.destroy();
 			}
 			String status = result;
-			runOnUiThread(() -> { rootStatus = status; busyRoot = false; if (selectedTab == 0) renderBody(); });
+			boolean granted = authorized;
+			runOnUiThread(() -> {
+				rootStatus = status;
+				rootAuthorized = granted;
+				busyRoot = false;
+				if (!isDestroyed() && selectedTab == 0) renderBody();
+			});
 		}, "autobox-root-check").start();
+	}
+
+	private void openMagisk() {
+		Intent intent = getPackageManager().getLaunchIntentForPackage(MAGISK);
+		if (intent != null) startActivity(intent);
+		else Toast.makeText(this, "Abra o gerenciador Magisk pelo menu do celular.", Toast.LENGTH_LONG).show();
 	}
 
 	private void checkUpdate() {
