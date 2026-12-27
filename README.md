@@ -6,7 +6,7 @@ AutoBox é uma versão modificada do [Fermata Media Player](https://github.com/A
 
 - Painel no celular com quatro abas: Início, Aplicativos, Configurações e Sobre.
 - Diagnóstico de conexão, permissões e verificação manual de root, Zygisk e LSPosed.
-- Escolha e ordenação dos atalhos, tema, colunas, tamanho dos cartões e tela inicial da central.
+- Escolha e ordenação dos atalhos, incluindo a opção de adicionar e remover atalhos personalizados para aplicativos instalados, tema, colunas, tamanho dos cartões e tela inicial da central.
 - Configurações de controles de vídeo, qualidade e retomada do YouTube, brilho e orientação do espelhamento.
 - Consulta de novas versões nas Releases do GitHub.
 

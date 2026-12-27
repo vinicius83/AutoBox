@@ -12,8 +12,11 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ScrollView;
+import android.widget.SearchView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,7 +30,9 @@ import org.json.JSONArray;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -186,6 +191,9 @@ public class AutoBoxActivity extends AppCompatActivity {
 	private void renderApps() {
 		section("Atalhos do carro");
 		body.addView(text("Escolha o que aparece na central. Use as setas para ajustar a ordem.", 14, SUB, false));
+		var add = card();
+		action(add, "+ Adicionar aplicativo", this::chooseShortcut);
+		addCard(add);
 		var list = AutoBoxSettings.shortcuts(this);
 		for (int i = 0; i < list.size(); i++) {
 			int index = i;
@@ -220,17 +228,93 @@ public class AutoBoxActivity extends AppCompatActivity {
 			row.addView(top);
 			var order = new LinearLayout(this);
 			order.setGravity(Gravity.END);
+			if (shortcut.custom()) action(order, "Remover", () -> {
+				AutoBoxSettings.removeShortcut(this, shortcut);
+				renderBody();
+			});
 			reorderButton(order, "↑", i > 0, () -> move(index, -1));
 			reorderButton(order, "↓", i + 1 < list.size(), () -> move(index, 1));
 			row.addView(order);
 			addCard(row);
 		}
 		var reset = card();
-		action(reset, "Restaurar atalhos padrão", () -> {
-			AutoBoxSettings.resetShortcuts(this);
-			renderBody();
-		});
+		action(reset, "Restaurar atalhos padrão", () -> new AlertDialog.Builder(this)
+				.setTitle("Restaurar atalhos?")
+				.setMessage("Isso remove os atalhos adicionados e restaura a ordem e a visibilidade padrão.")
+				.setNegativeButton("Cancelar", null)
+				.setPositiveButton("Restaurar", (dialog, which) -> {
+					AutoBoxSettings.resetShortcuts(this);
+					renderBody();
+				}).show());
 		addCard(reset);
+	}
+
+	private record AppChoice(String pkg, String name) {
+		@Override
+		public String toString() {
+			return name + "\n" + pkg;
+		}
+	}
+
+	private void chooseShortcut() {
+		var pm = getPackageManager();
+		var seen = new HashSet<String>();
+		seen.add(getPackageName());
+		for (var shortcut : AutoBoxSettings.shortcuts(this)) {
+			if (shortcut.pkg() != null) seen.add(shortcut.pkg());
+		}
+		var apps = new ArrayList<AppChoice>();
+		var intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+		for (var info : pm.queryIntentActivities(intent, 0)) {
+			String pkg = info.activityInfo.packageName;
+			if (seen.add(pkg)) apps.add(new AppChoice(pkg, info.loadLabel(pm).toString()));
+		}
+		apps.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
+		if (apps.isEmpty()) {
+			Toast.makeText(this, "Nenhum aplicativo novo disponível.", Toast.LENGTH_SHORT).show();
+			return;
+		}
+		var panel = column();
+		var search = new SearchView(this);
+		search.setIconifiedByDefault(false);
+		search.setQueryHint("Buscar aplicativo");
+		panel.addView(search);
+		var list = new ListView(this);
+		var adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>(apps));
+		list.setAdapter(adapter);
+		panel.addView(list, new LinearLayout.LayoutParams(-1, dp(320)));
+		var dialog = new AlertDialog.Builder(this).setTitle("Adicionar aplicativo")
+				.setView(panel).setNegativeButton("Cancelar", null).create();
+		search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+			@Override
+			public boolean onQueryTextSubmit(String query) {
+				search.clearFocus();
+				return true;
+			}
+
+			@Override
+			public boolean onQueryTextChange(String query) {
+				String filter = query.toLowerCase(Locale.ROOT);
+				adapter.clear();
+				for (var app : apps) {
+					if (app.toString().toLowerCase(Locale.ROOT).contains(filter)) adapter.add(app);
+				}
+				return true;
+			}
+		});
+		list.setOnItemClickListener((parent, view, position, id) -> {
+			var app = adapter.getItem(position);
+			if (app != null && AutoBoxSettings.addShortcut(this, app.pkg(), app.name())) {
+				dialog.dismiss();
+				renderBody();
+				scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+				Toast.makeText(this, "Atalho adicionado.", Toast.LENGTH_SHORT).show();
+			} else {
+				Toast.makeText(this, "Não foi possível adicionar este aplicativo.", Toast.LENGTH_SHORT).show();
+			}
+		});
+		dialog.show();
+		search.clearFocus();
 	}
 
 	private void renderSettings() {

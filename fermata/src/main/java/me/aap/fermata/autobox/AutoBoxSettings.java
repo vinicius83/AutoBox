@@ -26,10 +26,17 @@ public final class AutoBoxSettings {
 
 	private static final String ORDER = "shortcut_order";
 	private static final String DISABLED = "shortcut_disabled";
+	private static final String CUSTOM = "shortcut_custom";
+	private static final String CUSTOM_NAME = "shortcut_name_";
+	private static final String CUSTOM_ID = "app:";
 
 	public record Shortcut(String id, String name, String pkg, int labelRes, boolean player) {
 		public String label(Context context) {
 			return labelRes == 0 ? name : context.getString(labelRes);
+		}
+
+		public boolean custom() {
+			return id.startsWith(CUSTOM_ID);
 		}
 	}
 
@@ -55,13 +62,14 @@ public final class AutoBoxSettings {
 	}
 
 	public static List<Shortcut> shortcuts(Context context) {
+		var available = allShortcuts(context);
 		var order = new LinkedHashSet<String>();
 		var saved = prefs(context).getString(ORDER, "");
 		if (!saved.isEmpty()) order.addAll(Arrays.asList(saved.split(",")));
-		for (var shortcut : SHORTCUTS) order.add(shortcut.id());
+		for (var shortcut : available) order.add(shortcut.id());
 		var result = new ArrayList<Shortcut>();
 		for (var id : order) {
-			for (var shortcut : SHORTCUTS) {
+			for (var shortcut : available) {
 				if (shortcut.id().equals(id)) {
 					result.add(shortcut);
 					break;
@@ -69,6 +77,58 @@ public final class AutoBoxSettings {
 			}
 		}
 		return result;
+	}
+
+	private static List<Shortcut> allShortcuts(Context context) {
+		var result = new ArrayList<>(SHORTCUTS);
+		var p = prefs(context);
+		var packages = new ArrayList<>(p.getStringSet(CUSTOM, new HashSet<>()));
+		packages.sort(String::compareTo);
+		for (var pkg : packages) {
+			String name = p.getString(CUSTOM_NAME + pkg, pkg);
+			try {
+				var pm = context.getPackageManager();
+				name = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+			} catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+				// Keep the saved label if the app is temporarily uninstalled.
+			}
+			result.add(new Shortcut(CUSTOM_ID + pkg, name, pkg, 0, false));
+		}
+		return result;
+	}
+
+	public static boolean addShortcut(Context context, String pkg, String name) {
+		if (pkg == null || pkg.equals(context.getPackageName()) ||
+				context.getPackageManager().getLaunchIntentForPackage(pkg) == null) return false;
+		var list = shortcuts(context);
+		if (list.stream().anyMatch(shortcut -> pkg.equals(shortcut.pkg()))) return false;
+		var p = prefs(context);
+		var packages = new HashSet<>(p.getStringSet(CUSTOM, new HashSet<>()));
+		packages.add(pkg);
+		var ids = new ArrayList<String>();
+		for (var shortcut : list) ids.add(shortcut.id());
+		ids.add(CUSTOM_ID + pkg);
+		p.edit().putStringSet(CUSTOM, packages).putString(CUSTOM_NAME + pkg, name)
+				.putString(ORDER, String.join(",", ids)).apply();
+		return true;
+	}
+
+	public static void removeShortcut(Context context, Shortcut shortcut) {
+		if (!shortcut.custom()) return;
+		var p = prefs(context);
+		var packages = new HashSet<>(p.getStringSet(CUSTOM, new HashSet<>()));
+		if (!packages.remove(shortcut.pkg())) return;
+		var hidden = new HashSet<>(p.getStringSet(DISABLED, new HashSet<>()));
+		hidden.remove(shortcut.id());
+		var ids = new ArrayList<String>();
+		for (var item : shortcuts(context)) {
+			if (!item.id().equals(shortcut.id())) ids.add(item.id());
+		}
+		if (ids.stream().allMatch(hidden::contains)) hidden.remove("mirror");
+		var edit = p.edit().putStringSet(CUSTOM, packages).remove(CUSTOM_NAME + shortcut.pkg())
+				.putStringSet(DISABLED, hidden).putString(ORDER, String.join(",", ids));
+		if (shortcut.id().equals(p.getString(START_APP, "menu"))) edit.putString(START_APP, "menu");
+		edit.apply();
 	}
 
 	public static List<Shortcut> enabledShortcuts(Context context) {
@@ -89,7 +149,7 @@ public final class AutoBoxSettings {
 		if (enabled) hidden.remove(id);
 		else {
 			hidden.add(id);
-			if (SHORTCUTS.stream().allMatch(shortcut -> hidden.contains(shortcut.id()))) return false;
+			if (shortcuts(context).stream().allMatch(shortcut -> hidden.contains(shortcut.id()))) return false;
 		}
 		var edit = p.edit().putStringSet(DISABLED, hidden);
 		if (!enabled && id.equals(p.getString(START_APP, "menu"))) edit.putString(START_APP, "menu");
@@ -109,6 +169,9 @@ public final class AutoBoxSettings {
 	}
 
 	public static void resetShortcuts(Context context) {
-		prefs(context).edit().remove(ORDER).remove(DISABLED).remove(START_APP).apply();
+		var p = prefs(context);
+		var edit = p.edit().remove(ORDER).remove(DISABLED).remove(START_APP).remove(CUSTOM);
+		for (var pkg : p.getStringSet(CUSTOM, new HashSet<>())) edit.remove(CUSTOM_NAME + pkg);
+		edit.apply();
 	}
 }
