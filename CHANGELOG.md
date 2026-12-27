@@ -1,5 +1,12 @@
 # Alterações do AutoBox
 
+## 2026-12-27 — AutoBox 0.1.2 (preview)
+
+- Painel de configuração no celular com quatro abas e diagnóstico de conexão, permissões e dependências.
+- Personalização dos atalhos da central, ordem, tema, colunas, tamanho e inicialização.
+- Preferências do player, YouTube e espelhamento aplicadas à próxima sessão.
+- Consulta manual de atualizações pelas releases do AutoBox.
+
 ## 2026-12-27 — AutoBox 0.1.1 (preview)
 
 - Atalhos para Prime Video, Globoplay, Paramount+, Universal+ e Pluto TV.

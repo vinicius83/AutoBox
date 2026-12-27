@@ -275,6 +275,7 @@ public class MirrorDisplay {
 
 	private void restoreBrightness(Context ctx) {
 		if (brightness > 0) setBrightness(ctx, brightness);
+		brightness = -1;
 	}
 
 	@Override
@@ -294,7 +295,10 @@ public class MirrorDisplay {
 			return;
 		}
 
-		dimScreen(app);
+		if (!me.aap.fermata.BuildConfig.AUTOBOX ||
+				me.aap.fermata.autobox.AutoBoxSettings.prefs(app)
+						.getBoolean(me.aap.fermata.autobox.AutoBoxSettings.MIRROR_DIM, true))
+			dimScreen(app);
 		disableAccelRotation(app);
 
 		var pmg = (PowerManager) app.getSystemService(POWER_SERVICE);

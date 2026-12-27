@@ -14,25 +14,15 @@ import android.widget.TextView;
 import com.google.android.apps.auto.sdk.CarActivity;
 
 import me.aap.fermata.R;
+import me.aap.fermata.autobox.AutoBoxSettings;
+import me.aap.fermata.autobox.AutoBoxSettings.Shortcut;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 
 /** Home screen with large shortcuts for the car display. */
 public class StreamingCarActivity extends CarActivity {
-	private record Shortcut(String name, String pkg, int labelRes, boolean player) {}
-	private static final Shortcut[] SHORTCUTS = {
-			new Shortcut("YouTube", "com.google.android.youtube", 0, true),
-			new Shortcut("Netflix", "com.netflix.mediaclient", 0, false),
-			new Shortcut(null, null, R.string.streaming_mirror_apps, false),
-			new Shortcut("Prime Video", "com.amazon.avod.thirdpartyclient", 0, false),
-			new Shortcut("Disney+", "com.disney.disneyplus", 0, false),
-			new Shortcut("HBO Max", "com.wbd.stream", 0, false),
-			new Shortcut("Globoplay", "com.globo.globotv", 0, false),
-			new Shortcut("Paramount+", "com.cbs.ca", 0, false),
-			new Shortcut("Crunchyroll", "com.crunchyroll.crunchyroid", 0, false),
-			new Shortcut("Universal+", "com.play.universal", 0, false),
-			new Shortcut("Pluto TV", "tv.pluto.android", 0, false),
-			new Shortcut("Player", null, 0, true)
-	};
+	private LinearLayout content;
+	private ScrollView scroll;
+	private boolean light;
 
 	@Override
 	public void onCreate(Bundle state) {
@@ -40,13 +30,11 @@ public class StreamingCarActivity extends CarActivity {
 		super.onCreate(state);
 		MainCarActivity.initCarActivity(this);
 		Context ctx = this;
-		var content = new LinearLayout(ctx);
+		content = new LinearLayout(ctx);
 		content.setOrientation(LinearLayout.VERTICAL);
-		content.setBackgroundColor(0xff10141c);
 		content.setPadding(dp(8), dp(4), dp(8), dp(4));
-		var scroll = new ScrollView(ctx);
+		scroll = new ScrollView(ctx);
 		scroll.setFillViewport(true);
-		scroll.setBackgroundColor(0xff10141c);
 		scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
 		scroll.addOnLayoutChangeListener((view, left, top, right, bottom,
 				oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -58,16 +46,42 @@ public class StreamingCarActivity extends CarActivity {
 			}
 		});
 		setContentView(scroll);
+		if (state == null) {
+			String start = AutoBoxSettings.prefs(this).getString(AutoBoxSettings.START_APP, "menu");
+			for (var shortcut : AutoBoxSettings.enabledShortcuts(this)) {
+				if (shortcut.id().equals(start)) {
+					scroll.post(() -> open(shortcut));
+					break;
+				}
+			}
+		}
+	}
+
+	@Override
+	public void onResume() {
+		super.onResume();
+		if (scroll != null) scroll.post(() -> {
+			if (scroll.getWidth() > 0 && scroll.getHeight() > 0)
+				buildTiles(content, scroll.getWidth(), scroll.getHeight());
+		});
 	}
 
 	private void buildTiles(LinearLayout content, int width, int height) {
 		content.removeAllViews();
+		var prefs = AutoBoxSettings.prefs(this);
+		var shortcuts = AutoBoxSettings.enabledShortcuts(this);
+		light = prefs.getBoolean(AutoBoxSettings.LIGHT_THEME, false);
+		int background = light ? 0xffedf3f7 : 0xff10141c;
+		content.setBackgroundColor(background);
+		scroll.setBackgroundColor(background);
 		int availableWidth = Math.max(1, width - dp(16));
-		int columns = Math.max(1, Math.min(3, availableWidth / dp(115)));
-		int rows = (SHORTCUTS.length + columns - 1) / columns;
+		int maxColumns = Math.max(1, Math.min(3, prefs.getInt(AutoBoxSettings.COLUMNS, 3)));
+		int columns = Math.max(1, Math.min(maxColumns, availableWidth / dp(115)));
+		int rows = (shortcuts.size() + columns - 1) / columns;
 		int rowHeight = Math.max(dp(86), (height - dp(8)) / rows);
 		int tileWidth = availableWidth / columns;
-		boolean compact = (tileWidth < dp(140)) || (rowHeight < dp(130));
+		boolean compact = prefs.getBoolean(AutoBoxSettings.COMPACT, false)
+				|| (tileWidth < dp(140)) || (rowHeight < dp(130));
 
 		for (int row = 0; row < rows; row++) {
 			var line = new LinearLayout(this);
@@ -75,8 +89,8 @@ public class StreamingCarActivity extends CarActivity {
 			content.addView(line, new LinearLayout.LayoutParams(-1, rowHeight));
 			for (int col = 0; col < columns; col++) {
 				int index = row * columns + col;
-				if (index >= SHORTCUTS.length) break;
-				var tile = createTile(this, index, compact);
+				if (index >= shortcuts.size()) break;
+				var tile = createTile(this, shortcuts.get(index), compact);
 				var lp = new LinearLayout.LayoutParams(0, -1, 1);
 				lp.setMargins(dp(4), dp(4), dp(4), dp(4));
 				line.addView(tile, lp);
@@ -84,20 +98,18 @@ public class StreamingCarActivity extends CarActivity {
 		}
 	}
 
-	private TextView createTile(Context ctx, int index, boolean compact) {
+	private TextView createTile(Context ctx, Shortcut shortcut, boolean compact) {
 		var tile = new TextView(ctx);
-		var shortcut = SHORTCUTS[index];
-		if (shortcut.labelRes() != 0) tile.setText(shortcut.labelRes());
-		else tile.setText(shortcut.name());
+		tile.setText(shortcut.label(ctx));
 		tile.setTextSize(compact ? 13 : 19);
-		tile.setTextColor(Color.WHITE);
+		tile.setTextColor(light ? 0xff162435 : Color.WHITE);
 		tile.setGravity(Gravity.CENTER);
 		tile.setFocusable(true);
 		tile.setClickable(true);
 		tile.setPadding(dp(4), dp(4), dp(4), dp(4));
 
 		var bg = new GradientDrawable();
-		bg.setColor(0xff263247);
+		bg.setColor(light ? 0xffffffff : 0xff263247);
 		bg.setCornerRadius(dp(18));
 		tile.setBackground(bg);
 		String pkg = shortcut.pkg();
@@ -114,12 +126,11 @@ public class StreamingCarActivity extends CarActivity {
 		} catch (PackageManager.NameNotFoundException ignored) {
 			// The user can install the app on the phone and reopen this screen.
 		}
-		tile.setOnClickListener(v -> open(index));
+		tile.setOnClickListener(v -> open(shortcut));
 		return tile;
 	}
 
-	private void open(int index) {
-		var shortcut = SHORTCUTS[index];
+	private void open(Shortcut shortcut) {
 		if (shortcut.player()) {
 			var intent = new Intent(this, MainCarActivity.class);
 			if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);

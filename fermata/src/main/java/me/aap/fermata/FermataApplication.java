@@ -132,6 +132,12 @@ public class FermataApplication extends NetSplitCompatApp {
 	}
 
 	public boolean isMirroringLandscape() {
+		if (BuildConfig.AUTOBOX && getMirroringMode() != 0) {
+			String orientation = me.aap.fermata.autobox.AutoBoxSettings.prefs(this)
+					.getString(me.aap.fermata.autobox.AutoBoxSettings.MIRROR_ORIENTATION, "auto");
+			if ("landscape".equals(orientation)) return true;
+			if ("portrait".equals(orientation)) return false;
+		}
 		return BuildConfig.AUTO && getMirroringMode() == 1;
 	}
 

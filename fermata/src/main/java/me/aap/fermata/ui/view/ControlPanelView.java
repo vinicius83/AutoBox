@@ -31,6 +31,8 @@ import com.google.android.material.textview.MaterialTextView;
 import java.util.List;
 
 import me.aap.fermata.R;
+import me.aap.fermata.BuildConfig;
+import me.aap.fermata.autobox.AutoBoxSettings;
 import me.aap.fermata.media.engine.AudioStreamInfo;
 import me.aap.fermata.media.engine.MediaEngine;
 import me.aap.fermata.media.engine.SubtitleStreamInfo;
@@ -245,9 +247,14 @@ public class ControlPanelView extends ConstraintLayout
 
 		View info = (v != null) ? v.getVideoInfoView() : null;
 		View fb = a.getFloatingButton();
-		int delay = a.isCarActivityNotMirror() ? 0 : getStartDelay();
+		boolean autoBox = BuildConfig.AUTOBOX && a.isCarActivityNotMirror();
+		var autoBoxPrefs = AutoBoxSettings.prefs(getContext());
+		boolean manualToggle = autoBox && autoBoxPrefs.getBoolean(AutoBoxSettings.CONTROLS_MANUAL, true);
+		int delay = autoBox ? Math.max(3000, getStartDelay()) : getStartDelay();
+		boolean initiallyHidden = autoBox ?
+				autoBoxPrefs.getBoolean(AutoBoxSettings.CONTROLS_HIDDEN, true) : delay == 0;
 
-		if (delay == 0) {
+		if (initiallyHidden) {
 			fb.setVisibility(GONE);
 			if (info != null) info.setVisibility(GONE);
 			super.setVisibility(GONE);
@@ -255,8 +262,10 @@ public class ControlPanelView extends ConstraintLayout
 			fb.setVisibility(VISIBLE);
 			if (info != null) info.setVisibility(VISIBLE);
 			super.setVisibility(VISIBLE);
-			hideTimer = new HideTimer(a, delay, false, info, fb);
-			a.postDelayed(hideTimer, delay);
+			if (!manualToggle) {
+				hideTimer = new HideTimer(a, delay, false, info, fb);
+				a.postDelayed(hideTimer, delay);
+			}
 		}
 
 		checkPlaybackTimer(a);
@@ -383,8 +392,11 @@ public class ControlPanelView extends ConstraintLayout
 		}
 
 		int delay = getTouchDelay();
-		boolean manualToggle = a.isCarActivityNotMirror();
-		if ((delay == 0) && !manualToggle) return false;
+		boolean autoBox = BuildConfig.AUTOBOX && a.isCarActivityNotMirror();
+		boolean manualToggle = autoBox && AutoBoxSettings.prefs(getContext())
+				.getBoolean(AutoBoxSettings.CONTROLS_MANUAL, true);
+		if (delay == 0 && !autoBox) return false;
+		if (delay == 0) delay = 5000;
 
 		View info = video.getVideoInfoView();
 		View fb = a.getFloatingButton();

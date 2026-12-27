@@ -219,7 +219,17 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	}
 
 	boolean autoHighestQuality() {
+		if (me.aap.fermata.BuildConfig.AUTOBOX)
+			return me.aap.fermata.autobox.AutoBoxSettings.prefs(FermataApplication.get())
+					.getBoolean(me.aap.fermata.autobox.AutoBoxSettings.YOUTUBE_QUALITY, false);
 		return getPreferenceStore().getBooleanPref(YT_AUTO_HIGHEST_QUALITY);
+	}
+
+	private boolean resumeLastEnabled() {
+		if (me.aap.fermata.BuildConfig.AUTOBOX)
+			return me.aap.fermata.autobox.AutoBoxSettings.prefs(FermataApplication.get())
+					.getBoolean(me.aap.fermata.autobox.AutoBoxSettings.YOUTUBE_RESUME, true);
+		return getPreferenceStore().getBooleanPref(YT_RESUME_LAST);
 	}
 
 	boolean youtubePlayerControls() {
@@ -239,7 +249,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	@Nullable
 	YoutubeWebView.Video getLastVideo(boolean car) {
 		PreferenceStore ps = getPreferenceStore();
-		if (!ps.getBooleanPref(YT_RESUME_LAST)) return null;
+		if (!resumeLastEnabled()) return null;
 		String url = ps.getStringPref(YT_LAST_VIDEO_URL);
 		if (!YoutubeUrls.isVideoUrl(url)) return null;
 		long time = ps.getLongPref(YT_LAST_VIDEO_TIME);
@@ -251,13 +261,13 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	// Whether a video left at this time, as SystemClock.elapsedRealtime(), may be resumed in the car
 	boolean isRecentInCar(long left) {
 		PreferenceStore ps = getPreferenceStore();
-		if (!AUTO || !ps.getBooleanPref(YT_RESUME_LAST)) return false;
+		if (!AUTO || !resumeLastEnabled()) return false;
 		long limit = ps.getIntPref(YT_RESUME_LAST_WITHIN) * 60000L;
 		return (limit == 0L) || (SystemClock.elapsedRealtime() - left <= limit);
 	}
 
 	void saveLastVideo(@Nullable String url, int posSec) {
-		if (!getPreferenceStore().getBooleanPref(YT_RESUME_LAST) || !YoutubeUrls.isVideoUrl(url)) return;
+		if (!resumeLastEnabled() || !YoutubeUrls.isVideoUrl(url)) return;
 		try (PreferenceStore.Edit e = getPreferenceStore().editPreferenceStore()) {
 			e.setStringPref(YT_LAST_VIDEO_URL, url);
 			e.setIntPref(YT_LAST_VIDEO_POS, posSec);
