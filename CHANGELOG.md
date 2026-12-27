@@ -1,5 +1,11 @@
 # Alterações do AutoBox
 
+## 2026-12-27 — AutoBox 0.1.1 (preview)
+
+- Atalhos para Prime Video, Globoplay, Paramount+, Universal+ e Pluto TV.
+- Botão Espelhar apps para acessar os aplicativos iniciáveis instalados no telefone.
+- Lista de aplicativos do Mirror com abertura direta, sem exigir seleção prévia de favoritos.
+
 ## 2026-12-26 — AutoBox 0.1.0 (preview)
 
 O projeto é uma versão modificada do [Fermata Media Player v2.0.3](https://github.com/AndreyPavlenko/Fermata/releases/tag/v2.0.3), commit `e7e95d178dbf74995e215e01cb607668a9a0ca0f`. As modificações são disponibilizadas sob a GNU GPL v3, juntamente com o código-fonte original. Os direitos autorais existentes e os créditos dos autores originais permanecem válidos.

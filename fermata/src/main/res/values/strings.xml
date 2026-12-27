@@ -376,6 +376,7 @@
     <string name="screen_capture_rejected">Screen capture request rejected.</string>
     <string name="screen_capture_failed">Could not start screen sharing. Open Fermata on the phone, check permissions, then reopen Mirror.</string>
     <string name="streaming_app_missing">Install this app on the phone first.</string>
+    <string name="streaming_mirror_apps">Mirror apps</string>
     <string name="streaming_app_open_failed">Could not open the app. Open it directly on the phone.</string>
     <string name="accessibility_dsc">The accessibility service is used by Fermata Mirror to simulate touch screen events.</string>
     <string name="media_projection_action_text">Start now</string>

@@ -18,12 +18,20 @@ import me.aap.fermata.ui.activity.MainActivityDelegate;
 
 /** Home screen with large shortcuts for the car display. */
 public class StreamingCarActivity extends CarActivity {
-	private static final String[] NAMES = {
-			"YouTube", "Netflix", "Disney+", "HBO Max", "Crunchyroll", "Player"
-	};
-	private static final String[] PACKAGES = {
-			"com.google.android.youtube", "com.netflix.mediaclient", "com.disney.disneyplus",
-			"com.wbd.stream", "com.crunchyroll.crunchyroid", null
+	private record Shortcut(String name, String pkg, int labelRes, boolean player) {}
+	private static final Shortcut[] SHORTCUTS = {
+			new Shortcut("YouTube", "com.google.android.youtube", 0, true),
+			new Shortcut("Netflix", "com.netflix.mediaclient", 0, false),
+			new Shortcut(null, null, R.string.streaming_mirror_apps, false),
+			new Shortcut("Prime Video", "com.amazon.avod.thirdpartyclient", 0, false),
+			new Shortcut("Disney+", "com.disney.disneyplus", 0, false),
+			new Shortcut("HBO Max", "com.wbd.stream", 0, false),
+			new Shortcut("Globoplay", "com.globo.globotv", 0, false),
+			new Shortcut("Paramount+", "com.cbs.ca", 0, false),
+			new Shortcut("Crunchyroll", "com.crunchyroll.crunchyroid", 0, false),
+			new Shortcut("Universal+", "com.play.universal", 0, false),
+			new Shortcut("Pluto TV", "tv.pluto.android", 0, false),
+			new Shortcut("Player", null, 0, true)
 	};
 
 	@Override
@@ -56,7 +64,7 @@ public class StreamingCarActivity extends CarActivity {
 		content.removeAllViews();
 		int availableWidth = Math.max(1, width - dp(16));
 		int columns = Math.max(1, Math.min(3, availableWidth / dp(115)));
-		int rows = (NAMES.length + columns - 1) / columns;
+		int rows = (SHORTCUTS.length + columns - 1) / columns;
 		int rowHeight = Math.max(dp(86), (height - dp(8)) / rows);
 		int tileWidth = availableWidth / columns;
 		boolean compact = (tileWidth < dp(140)) || (rowHeight < dp(130));
@@ -67,7 +75,7 @@ public class StreamingCarActivity extends CarActivity {
 			content.addView(line, new LinearLayout.LayoutParams(-1, rowHeight));
 			for (int col = 0; col < columns; col++) {
 				int index = row * columns + col;
-				if (index >= NAMES.length) break;
+				if (index >= SHORTCUTS.length) break;
 				var tile = createTile(this, index, compact);
 				var lp = new LinearLayout.LayoutParams(0, -1, 1);
 				lp.setMargins(dp(4), dp(4), dp(4), dp(4));
@@ -78,7 +86,9 @@ public class StreamingCarActivity extends CarActivity {
 
 	private TextView createTile(Context ctx, int index, boolean compact) {
 		var tile = new TextView(ctx);
-		tile.setText(NAMES[index]);
+		var shortcut = SHORTCUTS[index];
+		if (shortcut.labelRes() != 0) tile.setText(shortcut.labelRes());
+		else tile.setText(shortcut.name());
 		tile.setTextSize(compact ? 13 : 19);
 		tile.setTextColor(Color.WHITE);
 		tile.setGravity(Gravity.CENTER);
@@ -90,9 +100,10 @@ public class StreamingCarActivity extends CarActivity {
 		bg.setColor(0xff263247);
 		bg.setCornerRadius(dp(18));
 		tile.setBackground(bg);
-		String pkg = PACKAGES[index];
+		String pkg = shortcut.pkg();
 		try {
-			var icon = pkg == null ? ctx.getDrawable(R.drawable.autobox_launcher) :
+			var icon = pkg == null ? ctx.getDrawable(shortcut.player() ?
+					R.drawable.autobox_launcher : R.drawable.mirror) :
 					ctx.getPackageManager().getApplicationIcon(pkg);
 			if (icon != null) {
 				int size = dp(compact ? 30 : 54);
@@ -108,13 +119,15 @@ public class StreamingCarActivity extends CarActivity {
 	}
 
 	private void open(int index) {
-		if ((index == 0) || (PACKAGES[index] == null)) {
+		var shortcut = SHORTCUTS[index];
+		if (shortcut.player()) {
 			var intent = new Intent(this, MainCarActivity.class);
-			if (index == 0) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
+			if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
 			startCarActivity(intent);
 		} else {
 			var intent = new Intent(this, MirrorActivity.class);
-			intent.putExtra(MirrorActivity.EXTRA_STREAMING_PACKAGE, PACKAGES[index]);
+			if (shortcut.pkg() != null)
+				intent.putExtra(MirrorActivity.EXTRA_STREAMING_PACKAGE, shortcut.pkg());
 			startCarActivity(intent);
 		}
 	}

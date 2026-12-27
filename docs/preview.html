@@ -18,17 +18,17 @@
   .nav-preview svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; }
   .nav-label { position: absolute; left: 8px; top: 8px; border-radius: 8px; background: #111c22e8; color: #f0f3f9; padding: 8px 10px; font-size: clamp(10px, 2vw, 16px); }
   .frame.split .grid, .frame.split .player { left: 45%; }
-  .frame.split .grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, minmax(64px, 1fr)); gap: 7px; padding: 8px; overflow-y: auto; }
+  .frame.split .grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(74px, 1fr); gap: 7px; padding: 8px; overflow-y: auto; }
   .frame.split .tile { font-size: clamp(10px, 1.9vw, 16px); gap: 6px; border-radius: 12px; }
   .frame.split .mark { width: clamp(23px, 4.3vw, 42px); height: clamp(23px, 4.3vw, 42px); font-size: clamp(12px, 2.8vw, 24px); }
   .frame.split .transport { gap: 7px; }
   .frame.split .transport button { width: clamp(28px, 6vw, 43px); }
-  .grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; padding: 14px; }
+  .grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(90px, 1fr); gap: 9px; padding: 10px; overflow-y: auto; }
   button { border: 0; font: inherit; color: inherit; cursor: pointer; }
   button:focus-visible { outline: 3px solid #81c7ff; outline-offset: 3px; }
   .tile { background: #263247; border-radius: 18px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: clamp(7px, 2vw, 16px); font-size: clamp(12px, 2.5vw, 22px); font-weight: 650; transition: background .15s, transform .15s; }
   .tile:hover { background: #344660; transform: translateY(-1px); }
-  .mark { height: clamp(34px, 7vw, 61px); width: clamp(34px, 7vw, 61px); border-radius: 14px; display: grid; place-items: center; font-size: clamp(16px, 4vw, 30px); font-weight: 750; color: white; }
+  .mark { height: clamp(26px, 5vw, 44px); width: clamp(26px, 5vw, 44px); border-radius: 12px; display: grid; place-items: center; font-size: clamp(14px, 3vw, 25px); font-weight: 750; color: white; }
   .yt { background: #e62735; }
   .nf { background: #181b20; color: #ff334e; }
   .ds { background: #173d8d; }
@@ -67,9 +67,15 @@
     <div class="grid" id="grid">
       <button class="tile" data-app="YouTube"><span class="mark yt" aria-hidden="true">▶</span>YouTube</button>
       <button class="tile" data-app="Netflix"><span class="mark nf" aria-hidden="true">N</span>Netflix</button>
+      <button class="tile" data-app="Espelhar apps"><span class="mark pl" aria-hidden="true">▣</span>Espelhar apps</button>
+      <button class="tile" data-app="Prime Video"><span class="mark ds" aria-hidden="true">P</span>Prime Video</button>
       <button class="tile" data-app="Disney+"><span class="mark ds" aria-hidden="true">D+</span>Disney+</button>
       <button class="tile" data-app="HBO Max"><span class="mark hb" aria-hidden="true">H</span>HBO Max</button>
+      <button class="tile" data-app="Globoplay"><span class="mark cr" aria-hidden="true">G</span>Globoplay</button>
+      <button class="tile" data-app="Paramount+"><span class="mark ds" aria-hidden="true">P+</span>Paramount+</button>
       <button class="tile" data-app="Crunchyroll"><span class="mark cr" aria-hidden="true">C</span>Crunchyroll</button>
+      <button class="tile" data-app="Universal+"><span class="mark hb" aria-hidden="true">U+</span>Universal+</button>
+      <button class="tile" data-app="Pluto TV"><span class="mark pl" aria-hidden="true">P</span>Pluto TV</button>
       <button class="tile" data-app="Player"><span class="mark pl" aria-hidden="true">♪</span>Player</button>
     </div>
     <div class="player" id="player" hidden tabindex="0" aria-label="Simulação da área de reprodução. Toque para alternar controles.">
@@ -97,7 +103,9 @@
   function openApp(name) {
     internal = name === 'YouTube' || name === 'Player';
     appName.textContent = name;
-    appMessage.textContent = internal
+    appMessage.textContent = name === 'Espelhar apps'
+      ? 'O AutoBox abre a lista de aplicativos instalados no M52, após a autorização de captura de tela.'
+      : internal
       ? 'Área do vídeo (simulação visual)'
       : 'O APK real solicita o espelhamento e abre o aplicativo no M52.';
     playing = true; toggle.textContent = '⏸'; toggle.setAttribute('aria-label','Pausar');

@@ -4,7 +4,8 @@ AutoBox é uma versão modificada do [Fermata Media Player](https://github.com/A
 
 ## Recursos
 
-- Menu inicial com atalhos grandes para YouTube, Netflix, Disney+, HBO Max, Crunchyroll e player.
+- Menu inicial com atalhos grandes para YouTube, Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Crunchyroll, Universal+, Pluto TV e player.
+- Botão **Espelhar apps** para abrir o seletor de aplicativos instalados e espelhar a tela após confirmar a captura.
 - Layout responsivo para telas inteiras e painéis estreitos.
 - Controles do player de vídeo que aparecem ou somem com um toque na imagem.
 - Fluxo de espelhamento com tratamento de permissões, erros e tempo limite.

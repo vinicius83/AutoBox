@@ -51,10 +51,12 @@ import com.google.android.material.textview.MaterialTextView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
 import me.aap.fermata.FermataApplication;
+import me.aap.fermata.BuildConfig;
 import me.aap.fermata.R;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
@@ -157,9 +159,11 @@ public class LauncherActivity extends AppCompatActivity {
 			configure(ctx, getResources().getConfiguration());
 
 			var adapter = new AppListAdapter();
-			ItemTouchHelper h = new ItemTouchHelper(adapter.getItemTouchCallback());
 			setAdapter(adapter);
-			h.attachToRecyclerView(this);
+			if (!BuildConfig.AUTOBOX) {
+				ItemTouchHelper h = new ItemTouchHelper(adapter.getItemTouchCallback());
+				h.attachToRecyclerView(this);
+			}
 		}
 
 		@Override
@@ -180,6 +184,7 @@ public class LauncherActivity extends AppCompatActivity {
 		}
 
 		private List<AppInfo> loadAppList() {
+			if (BuildConfig.AUTOBOX) return loadLaunchableApps();
 			var selectedApps = MainActivityPrefs.get().getStringArrayPref(AA_LAUNCHER_APPS);
 			var apps = new ArrayList<AppInfo>(selectedApps.length + 1);
 			var pm = getContext().getPackageManager();
@@ -210,6 +215,22 @@ public class LauncherActivity extends AppCompatActivity {
 			}
 
 			if (addApp != null) apps.add(AppInfo.ADD);
+			return apps;
+		}
+
+		private List<AppInfo> loadLaunchableApps() {
+			var pm = getContext().getPackageManager();
+			var apps = new ArrayList<AppInfo>();
+			var packages = new HashSet<String>();
+			packages.add(getContext().getPackageName());
+			for (var info : loadAllAppList(pm)) {
+				var pkg = info.activityInfo.packageName;
+				if (!packages.add(pkg)) continue;
+				apps.add(new AppInfo(pkg, info.activityInfo.name,
+						info.loadLabel(pm).toString(), info.loadIcon(pm)));
+			}
+			apps.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
+			apps.add(0, AppInfo.EXIT);
 			return apps;
 		}
 
