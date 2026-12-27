@@ -132,13 +132,15 @@ public class StreamingCarActivity extends CarActivity {
 
 	private void open(Shortcut shortcut) {
 		if (shortcut.player()) {
-			var intent = new Intent(this, MainCarActivity.class);
+			var intent = new Intent(this, PlayerCarService.class);
 			if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
 			startCarActivity(intent);
 		} else {
-			var intent = new Intent(this, MirrorActivity.class);
+			MirrorActivity.requestLaunch(shortcut.pkg());
+			var intent = new Intent(this, StreamingMirrorService.class);
 			if (shortcut.pkg() != null)
 				intent.putExtra(MirrorActivity.EXTRA_STREAMING_PACKAGE, shortcut.pkg());
+			else intent.putExtra(MirrorActivity.EXTRA_OPEN_PICKER, true);
 			startCarActivity(intent);
 		}
 	}

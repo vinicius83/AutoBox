@@ -42,15 +42,23 @@ import me.aap.utils.concurrent.ReschedulableTask;
  */
 public class MirrorActivity extends CarActivity implements SurfaceHolder.Callback {
 	static final String EXTRA_STREAMING_PACKAGE = "fermata.streaming.package";
+	static final String EXTRA_OPEN_PICKER = "fermata.streaming.picker";
+	private record LaunchRequest(String pkg) {}
+	private static LaunchRequest pendingLaunch;
 	private MirrorDisplay md;
 	private SurfaceContainer sc;
 	private String streamingPackage;
+	private boolean openPicker;
+	private long launchGeneration;
+
+	static void requestLaunch(String pkg) {
+		pendingLaunch = new LaunchRequest(pkg);
+	}
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		streamingPackage = getIntent() == null ? null :
-				getIntent().getStringExtra(EXTRA_STREAMING_PACKAGE);
+		readStreamingIntent(getIntent());
 		md = MirrorDisplay.get();
 		MainActivityDelegate.setTheme(this, true);
 		var s = new SurfaceView(this);
@@ -73,6 +81,26 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 	}
 
 	@Override
+	public void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		setIntent(intent);
+		readStreamingIntent(intent);
+		if (sc != null) openStreamingAppWhenReady();
+	}
+
+	private void readStreamingIntent(Intent intent) {
+		var request = pendingLaunch;
+		pendingLaunch = null;
+		if (request != null) {
+			streamingPackage = request.pkg();
+			openPicker = streamingPackage == null;
+			return;
+		}
+		streamingPackage = intent == null ? null : intent.getStringExtra(EXTRA_STREAMING_PACKAGE);
+		openPicker = intent != null && intent.getBooleanExtra(EXTRA_OPEN_PICKER, false);
+	}
+
+	@Override
 	public void onDestroy() {
 		md.release();
 		md = null;
@@ -82,7 +110,11 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 	@Override
 	public void onResume() {
 		super.onResume();
-		if (sc != null) md.setSurface(sc);
+		if (pendingLaunch != null) readStreamingIntent(null);
+		if (sc != null) {
+			md.setSurface(sc);
+			openStreamingAppWhenReady();
+		}
 	}
 
 	@Override
@@ -110,10 +142,17 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 
 	private void openStreamingAppWhenReady() {
 		String pkg = streamingPackage;
-		if (pkg == null) return;
+		boolean picker = openPicker;
+		if (pkg == null && !picker) return;
 		streamingPackage = null;
+		openPicker = false;
+		long generation = ++launchGeneration;
 		md.whenSessionReady(() -> {
-			if ((md == null) || (sc == null)) return;
+			if ((md == null) || (sc == null) || generation != launchGeneration) return;
+			if (picker) {
+				startLauncher();
+				return;
+			}
 			var app = FermataApplication.get();
 			var intent = app.getPackageManager().getLaunchIntentForPackage(pkg);
 			if (intent == null) {

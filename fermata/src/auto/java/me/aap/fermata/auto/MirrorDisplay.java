@@ -88,6 +88,7 @@ public class MirrorDisplay {
 	private final AudioFocusRequestCompat audioFocusReq;
 	private WakeLock wakeLock;
 	private static int accel = -1;
+	private static int userRotation = -1;
 	private int brightness = -1;
 	private int refCounter;
 	private FutureSupplier<Session> session = Completed.cancelled();
@@ -245,6 +246,8 @@ public class MirrorDisplay {
 				var v = Settings.System.getInt(cr, ACCELEROMETER_ROTATION, -1);
 				if (v != -1) accel = v;
 			}
+			if (userRotation == -1)
+				userRotation = Settings.System.getInt(cr, USER_ROTATION, -1);
 			Settings.System.putInt(cr, ACCELEROMETER_ROTATION, 0);
 			Settings.System.putInt(cr, USER_ROTATION, land ? ROTATION_90 : ROTATION_0);
 		} catch (Exception err) {
@@ -255,13 +258,16 @@ public class MirrorDisplay {
 	private static void restoreAccelRotation(Context ctx) {
 		var a = EventDispatcher.get().getActivity();
 		if (a != null) a.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
-		if (accel == -1) return;
+		if (accel == -1 && userRotation == -1) return;
 		try {
-			Settings.System.putInt(ctx.getContentResolver(), ACCELEROMETER_ROTATION, accel);
+			var cr = ctx.getContentResolver();
+			if (userRotation != -1) Settings.System.putInt(cr, USER_ROTATION, userRotation);
+			if (accel != -1) Settings.System.putInt(cr, ACCELEROMETER_ROTATION, accel);
 		} catch (Exception err) {
 			Log.e(err);
 		}
 		accel = -1;
+		userRotation = -1;
 	}
 
 	private void dimScreen(Context ctx) {

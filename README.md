@@ -21,7 +21,7 @@ O YouTube utiliza o player web herdado do Fermata. Os demais atalhos abrem aplic
 
 ## Status
 
-Versão de pré-lançamento baseada no Fermata 2.0.3. O APK foi compilado e assinado, mas esta versão modificada ainda requer validação no aparelho e na central real. A instalação de aplicativos de streaming não inclui suas assinaturas.
+Versão de pré-lançamento baseada no Fermata 2.0.3. A edição 0.1.6 foi testada no Galaxy M52 com o simulador oficial Desktop Head Unit do Android Auto (800 × 480). Foram confirmados o menu, atalhos personalizados, reprodução de vídeo no YouTube, controles de toque e abertura do Netflix e de outros aplicativos espelhados. A reprodução de conteúdo protegido por DRM e a central física ainda precisam de validação. A instalação de aplicativos de streaming não inclui suas assinaturas.
 
 ## Pré-requisitos para usar com Android Auto
 

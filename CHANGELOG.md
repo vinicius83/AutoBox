@@ -1,5 +1,11 @@
 # Alterações do AutoBox
 
+## 2026-12-27 — AutoBox 0.1.6 (preview)
+
+- Correção da abertura do player e do espelhamento pela central com serviços de projeção internos.
+- Acesso ao seletor de aplicativos quando o espelhamento já está ativo.
+- Restauração da rotação original do telefone ao finalizar o espelhamento.
+
 ## 2026-12-27 — AutoBox 0.1.5 (preview)
 
 - Detecção automática de aplicativos iniciáveis instalados, com busca e chaves de visibilidade na central.
