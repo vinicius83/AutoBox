@@ -22,6 +22,7 @@
         android:required="true" />
 
     <queries>
+        <package android:name="com.google.android.projection.gearhead" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>
@@ -29,6 +30,8 @@
 
 
     <application android:icon="${appIcon}">
+        <service android:name="me.aap.fermata.autobox.DashboardVideo"
+            android:enabled="${dashboardEnabled}" android:exported="true" />
         <activity android:name="me.aap.fermata.auto.AutoBoxActivity"
             android:enabled="${autoBoxPanelEnabled}"
             android:exported="true"

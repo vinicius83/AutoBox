@@ -14,6 +14,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import me.aap.fermata.addon.AddonManager;
+import me.aap.fermata.autobox.DashboardVideo;
+import me.aap.fermata.BuildConfig;
 import me.aap.fermata.addon.web.FermataChromeClient;
 import me.aap.fermata.addon.web.FermataWebView;
 import me.aap.fermata.addon.web.R;
@@ -112,6 +114,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 
 	@Override
 	public void onDestroyView() {
+		DashboardVideo.withdraw(this);
 		unregisterListeners(MainActivityDelegate.get(requireContext()));
 		super.onDestroyView();
 	}
@@ -125,6 +128,19 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	protected void unregisterListeners(MainActivityDelegate a) {
 		super.unregisterListeners(a);
 		a.getMediaServiceBinder().removeBroadcastListener(this);
+	}
+
+	@Override
+	protected boolean keepFullscreenOnPause() {
+		if (!BuildConfig.DASHBOARD_PROBE || !(getAddon() instanceof YoutubeAddon addon)
+				|| addon.pauseOnLeave()) return false;
+		YoutubeWebView web = getWebView();
+		MainActivityDelegate a = MainActivityDelegate.get(requireContext());
+		if (web == null || !a.isCarActivityNotMirror() ||
+				!(a.getMediaSessionCallback().getEngine() instanceof YoutubeMediaEngine engine)
+				|| engine.getWebView() != web) return false;
+		ViewGroup container = web.getWebChromeClient().getFullScreenView();
+		return DashboardVideo.offer(this, (ViewGroup) container.getChildAt(0));
 	}
 
 	@Override
@@ -145,6 +161,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 
 	@Override
 	public void onResume() {
+		DashboardVideo.withdraw(this);
 		super.onResume();
 		if (!playOnResume) return;
 		playOnResume = false;
@@ -176,6 +193,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 			// Only while on screen: off screen, full screen would hide the page and pause the video
 			if (isResumed() && !DEFAULT_URLS.contains(getUrl())) chrome.enterFullScreen();
 		} else if (YoutubeMediaEngine.isYoutubeItem(oldItem)) {
+			DashboardVideo.withdraw(this);
 			FermataWebView v = getWebView();
 			if (v == null) return;
 			FermataChromeClient chrome = v.getWebChromeClient();

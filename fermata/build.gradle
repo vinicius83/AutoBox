@@ -1,14 +1,12 @@
 if (gradle.ext.enableGoogleServices) apply plugin: 'com.google.gms.google-services'
 
 android {
-    if (project.hasProperty('DASHBOARD_PROBE')) {
-        sourceSets.maybeCreate('auto').assets.srcDir 'src/dashboardProbe/assets'
-    }
     defaultConfig {
         def streamingBuild = !project.hasProperty('FERMATA_FULL_BUILD')
         manifestPlaceholders = [
                 phoneLauncherCategory: 'android.intent.category.LAUNCHER',
                 autoBoxPanelEnabled: false,
+                dashboardEnabled: streamingBuild && project.hasProperty('DASHBOARD_PROBE'),
                 legacyMirrorServicesEnabled: !streamingBuild,
                 mediaBrowserAction: streamingBuild ? 'io.github.vinicius83.autobox.MEDIA_BROWSER' : 'android.media.browse.MediaBrowserService',
                 mediaSearchAction: streamingBuild ? 'io.github.vinicius83.autobox.MEDIA_SEARCH' : 'android.media.action.MEDIA_PLAY_FROM_SEARCH',

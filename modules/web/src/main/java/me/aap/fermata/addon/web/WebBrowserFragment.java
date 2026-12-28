@@ -106,13 +106,17 @@ public class WebBrowserFragment extends MainActivityFragment
 		if (v == null) return;
 		FermataChromeClient chrome = v.getWebChromeClient();
 		if (chrome != null) {
-			if (chrome.isFullScreen()) {
+			if (chrome.isFullScreen() && !keepFullscreenOnPause()) {
 				chrome.exitFullScreen();
 				fullScreenOnResume = true;
 			} else {
 				fullScreenOnResume = false;
 			}
 		}
+	}
+
+	protected boolean keepFullscreenOnPause() {
+		return false;
 	}
 
 	@Override

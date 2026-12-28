@@ -1,7 +1,16 @@
 package me.aap.fermata.auto;
 
 import android.graphics.SurfaceTexture;
-import android.media.MediaPlayer;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Message;
+import android.os.Messenger;
+import android.os.RemoteException;
+import android.widget.FrameLayout;
 import android.view.Surface;
 import android.view.TextureView;
 import android.util.Log;
@@ -40,94 +49,140 @@ final class DashboardProbe {
 			if (!root.isAttachedToWindow() || root.getDisplay() == null ||
 					!"Dashboard".equals(root.getDisplay().getName())) return;
 			Log.i(TAG, "Dashboard " + root.getWidth() + "x" + root.getHeight());
-			// Limit the experiment to the measured 800x480 simulator layout.
-			if (root.getWidth() != 304 || root.getHeight() != 390) return;
-			var video = new Preview(root);
-			video.measure(View.MeasureSpec.makeMeasureSpec(188, View.MeasureSpec.EXACTLY),
-					View.MeasureSpec.makeMeasureSpec(106, View.MeasureSpec.EXACTLY));
-			video.layout(58, 202, 246, 308);
-			root.getOverlay().add(video);
-			root.postDelayed(video, 13000);
-			Log.i(TAG, "Video attached, accelerated=" + root.isHardwareAccelerated());
-		} catch (RuntimeException error) {
-			Log.w(TAG, "Cannot attach video", error);
+			if (root.getWidth() <= 0 || root.getHeight() <= 0) return;
+			var preview = new Preview(root);
+			root.getOverlay().add(preview);
+			root.getViewTreeObserver().addOnGlobalLayoutListener(preview);
+			preview.onGlobalLayout();
+		} catch (RuntimeException e) {
+			Log.w(TAG, "Dashboard unavailable", e);
 		}
 	}
 
-	private static final class Preview extends TextureView implements TextureView.SurfaceTextureListener, Runnable {
+	private static final class Preview extends FrameLayout implements ServiceConnection,
+			TextureView.SurfaceTextureListener, android.view.ViewTreeObserver.OnGlobalLayoutListener {
 		private final ViewGroup root;
-		private MediaPlayer player;
+		private final TextureView texture;
+		private final Messenger reply;
+		private Messenger remote;
+		private Surface surface;
+		private boolean bound;
+		private boolean active;
 		private int frames;
-		private boolean closed;
 
 		Preview(ViewGroup root) {
 			super(root.getContext());
 			this.root = root;
-			setSurfaceTextureListener(this);
+			texture = new TextureView(getContext());
+			texture.setSurfaceTextureListener(this);
+			addView(texture);
+			setBackgroundColor(0xff101114);
+			setAlpha(0f);
+			reply = new Messenger(new Handler(root.getHandler().getLooper(), msg -> {
+				active = msg.what == 1;
+				setAlpha(active ? 1f : 0f);
+				Log.i(TAG, "YouTube active=" + active);
+				return true;
+			}));
 		}
 
 		@Override
-		public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
-			if (closed) return;
-			try (var clip = getContext().createPackageContext(BuildConfig.APPLICATION_ID, 0)
-					.getAssets().openFd("autobox-demo.mp4")) {
-				player = new MediaPlayer();
-				player.setDataSource(clip.getFileDescriptor(), clip.getStartOffset(), clip.getLength());
-				Surface surface = new Surface(texture);
-				try {
-					player.setSurface(surface);
-				} finally {
-					surface.release();
+		public void onGlobalLayout() {
+			int w = root.getWidth(), h = root.getHeight();
+			if (w <= 0 || h <= 0) return;
+			int top = findLowerCard(root, 0, w, h);
+			int available = h - top - Math.round(h * 0.23f);
+			if (available <= 0) return;
+			int height = Math.min(available, w * 9 / 16);
+			int width = Math.min(w, height * 16 / 9);
+			if (top == getTop() && w == getWidth() && height == getHeight()) return;
+			texture.setLayoutParams(new LayoutParams(width, height, android.view.Gravity.CENTER));
+			measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+					MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+			layout(0, top, w, top + height);
+			Log.i(TAG, "Layout " + w + "x" + height + " top=" + top);
+		}
+
+		private static int findLowerCard(ViewGroup group, int offset, int w, int h) {
+			for (int i = 0; i < group.getChildCount(); i++) {
+				View child = group.getChildAt(i);
+				if (child.getVisibility() != VISIBLE) continue;
+				int y = offset + child.getTop();
+				if (child.getWidth() >= w * .9 && y > h * .4 && y < h * .6 &&
+						y + child.getHeight() >= h * .95) return y;
+				if (child instanceof ViewGroup inner) {
+					int result = findLowerCard(inner, y, w, h);
+					if (result > 0) return result;
 				}
-				player.setOnPreparedListener(MediaPlayer::start);
-				player.setOnCompletionListener(p -> run());
-				player.setOnErrorListener((p, what, extra) -> {
-					Log.w(TAG, "Playback error " + what + "/" + extra);
-					run();
-					return true;
-				});
-				player.prepareAsync();
-			} catch (Exception e) {
-				Log.w(TAG, "Cannot open clip", e);
-				root.post(this);
+			}
+			return 0;
+		}
+
+		@Override
+		public void onSurfaceTextureAvailable(SurfaceTexture t, int width, int height) {
+			t.setDefaultBufferSize(640, 360);
+			surface = new Surface(t);
+			try {
+				Intent intent = new Intent().setClassName(BuildConfig.APPLICATION_ID,
+						"me.aap.fermata.autobox.DashboardVideo");
+				bound = getContext().bindService(intent, this, Context.BIND_AUTO_CREATE);
+				Log.i(TAG, "Binding AutoBox: " + bound);
+			} catch (RuntimeException e) {
+				Log.w(TAG, "Cannot bind AutoBox", e);
 			}
 		}
 
 		@Override
-		public void onSurfaceTextureUpdated(SurfaceTexture texture) {
-			if (++frames == 1) Log.i(TAG, "First video frame");
+		public void onServiceConnected(ComponentName name, IBinder binder) {
+			if (!bound || surface == null) return;
+			remote = new Messenger(binder);
+			send(1, surface);
+		}
+
+		private void send(int what, Surface target) {
+			if (remote == null) return;
+			Message msg = Message.obtain(null, what, target);
+			msg.replyTo = reply;
+			try {
+				remote.send(msg);
+			} catch (RemoteException e) {
+				Log.w(TAG, "AutoBox disconnected", e);
+			}
 		}
 
 		@Override
-		public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {}
+		public void onServiceDisconnected(ComponentName name) {
+			remote = null;
+			active = false;
+			setAlpha(0f);
+		}
 
 		@Override
-		public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
-			releasePlayer();
+		public void onSurfaceTextureUpdated(SurfaceTexture t) {
+			if (++frames % 120 == 1) Log.i(TAG, "Surface updates=" + frames);
+		}
+
+		@Override
+		public void onSurfaceTextureSizeChanged(SurfaceTexture t, int width, int height) {
+			t.setDefaultBufferSize(640, 360);
+		}
+
+		@Override
+		public boolean onSurfaceTextureDestroyed(SurfaceTexture t) {
+			send(2, null);
+			if (bound) getContext().unbindService(this);
+			bound = false;
+			onServiceDisconnected(null);
+			if (surface != null) surface.release();
+			surface = null;
 			return true;
 		}
 
 		@Override
 		protected void onDetachedFromWindow() {
-			releasePlayer();
+			if (root.getViewTreeObserver().isAlive())
+				root.getViewTreeObserver().removeOnGlobalLayoutListener(this);
 			super.onDetachedFromWindow();
-		}
-
-		private void releasePlayer() {
-			if (player != null) {
-				player.release();
-				player = null;
-			}
-		}
-
-		@Override
-		public void run() {
-			if (closed) return;
-			closed = true;
-			root.removeCallbacks(this);
-			releasePlayer();
-			root.getOverlay().remove(this);
-			Log.i(TAG, "Preview finished, frames=" + frames);
 		}
 	}
 }
