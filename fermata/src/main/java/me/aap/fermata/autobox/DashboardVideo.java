@@ -23,6 +23,7 @@ public final class DashboardVideo extends Service {
 	private static DashboardVideo instance;
 	private static Object owner;
 	private static ViewGroup video;
+	private static Runnable recoverPlayback;
 	private ViewGroup original;
 	private int index;
 	private ViewGroup.LayoutParams params;
@@ -31,11 +32,12 @@ public final class DashboardVideo extends Service {
 	private Surface surface;
 	private Messenger peer;
 
-	public static boolean offer(Object fragment, ViewGroup view) {
+	public static boolean offer(Object fragment, ViewGroup view, Runnable recover) {
 		if (view.getChildCount() == 0 || !(view.getParent() instanceof ViewGroup)) return false;
 		if (owner != null) withdraw(owner);
 		owner = fragment;
 		video = view;
+		recoverPlayback = recover;
 		Log.i(TAG, "YouTube fullscreen available");
 		if (instance != null) instance.attachVideo();
 		return true;
@@ -46,6 +48,7 @@ public final class DashboardVideo extends Service {
 		if (instance != null) instance.restore();
 		owner = null;
 		video = null;
+		recoverPlayback = null;
 	}
 
 	@Override
@@ -66,6 +69,9 @@ public final class DashboardVideo extends Service {
 			attachVideo();
 		} else if (msg.what == 2 && msg.replyTo.equals(peer)) {
 			disconnect();
+		} else if (msg.what == 3 && msg.replyTo.equals(peer) && window != null &&
+				window.isShowing() && recoverPlayback != null) {
+			recoverPlayback.run();
 		}
 		return true;
 	}
