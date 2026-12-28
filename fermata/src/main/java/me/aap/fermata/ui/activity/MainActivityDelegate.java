@@ -279,7 +279,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	}
 
 	@Override
-	protected void onActivityNewIntent(Intent intent) {
+	public void onActivityNewIntent(Intent intent) {
 		super.onActivityNewIntent(intent);
 		handleIntent(intent);
 	}
@@ -291,12 +291,16 @@ public class MainActivityDelegate extends ActivityDelegate
 			String url = me.aap.fermata.autobox.AutoBoxSettings.streamingUrl(id);
 			if (url == null || !AddonManager.get().hasAddon(R.id.web_browser_fragment))
 				return completed(false);
+			setActiveNavItemId(R.id.web_browser_fragment);
 			showFragment(R.id.web_browser_fragment, url);
+			android.util.Log.i("AutoBoxNav", "Browser active=" + (getActiveFragmentId() == R.id.web_browser_fragment));
 			return completed(true);
 		}
 		if (INTENT_ACTION_YOUTUBE.equals(intent.getAction()) &&
 				AddonManager.get().hasAddon(R.id.youtube_fragment)) {
+			setActiveNavItemId(R.id.youtube_fragment);
 			showFragment(R.id.youtube_fragment);
+			android.util.Log.i("AutoBoxNav", "YouTube active=" + (getActiveFragmentId() == R.id.youtube_fragment));
 			return completed(true);
 		}
 		if (INTENT_ACTION_FINISH.equals(intent.getAction())) {

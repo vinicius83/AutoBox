@@ -68,6 +68,22 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	static final String PLAYER_SCREEN = "autobox.playerScreen";
 	// Keep only navigation IDs while Android Auto switches between apps.
 	static Bundle lastScreen;
+	private static Intent pendingLaunch;
+	private boolean resumed;
+	private Intent nextLaunch;
+
+	static void launchPlayer(CarActivity menu, Intent intent) {
+		// The projection host can resume the existing player without delivering onNewIntent.
+		lastScreen = null;
+		pendingLaunch = intent;
+		menu.startCarActivity(intent);
+	}
+
+	private static Intent takeLaunch(Intent fallback) {
+		Intent request = pendingLaunch;
+		pendingLaunch = null;
+		return request != null ? request : fallback;
+	}
 	private boolean leavingPlayer;
 	@SuppressWarnings("unchecked")
 	@NonNull
@@ -92,6 +108,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	public void onCreate(Bundle savedInstanceState) {
 		MainActivityDelegate.setTheme(this, true);
 		super.onCreate(savedInstanceState);
+		setIntent(takeLaunch(getIntent()));
 		initCarActivity(this);
 		FermataMediaServiceConnection s = service;
 
@@ -119,15 +136,39 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 		delegate = completed(d);
 		Intent intent = getIntent();
 		Bundle screen = intent == null ? null : intent.getBundleExtra(PLAYER_SCREEN);
-		d.onActivityCreate(screen != null ? screen : state);
+		d.onActivityCreate(isShortcut(intent) ? null : screen != null ? screen : state);
 		return d;
+	}
+
+	private static boolean isShortcut(Intent intent) {
+		String action = intent == null ? null : intent.getAction();
+		return MainActivityDelegate.INTENT_ACTION_YOUTUBE.equals(action) ||
+				(action != null && action.startsWith(MainActivityDelegate.STREAMING_PREFIX));
+	}
+
+	@Override
+	public void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		nextLaunch = takeLaunch(intent);
+		if (resumed) applyLaunch();
+	}
+
+	private void applyLaunch() {
+		Intent intent = takeLaunch(nextLaunch);
+		nextLaunch = null;
+		if (intent == null) return;
+		setIntent(intent);
+		// A resumed player already has its current screen. Only navigate for explicit choices.
+		if (isShortcut(intent)) getActivityDelegate().onSuccess(d -> d.onActivityNewIntent(intent));
 	}
 
 	@Override
 	public void onResume() {
 		super.onResume();
+		resumed = true;
 		lastScreen = null;
 		leavingPlayer = false;
+		applyLaunch();
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityResume);
 	}
 
@@ -139,6 +180,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 
 	@Override
 	public void onStop() {
+		resumed = false;
 		MainActivityDelegate d = delegate.peek();
 		if (!leavingPlayer && d != null && d.getActiveFragment() != null) {
 			lastScreen = new Bundle();

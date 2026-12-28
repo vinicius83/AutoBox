@@ -28,6 +28,11 @@ public class FermataWebClient extends WebViewClientCompat {
 
 	@Override
 	public void onPageStarted(WebView view, String url, Bitmap favicon) {
+		if (me.aap.fermata.BuildConfig.DASHBOARD_PROBE && url != null) {
+			String host = android.net.Uri.parse(url).getHost();
+			if (host != null && (host.endsWith(".youtube.com") || host.endsWith(".netflix.com")))
+				android.util.Log.i("AutoBoxNav", "Loading " + host + " visible=" + view.isShown());
+		}
 		if (loading != null) {
 			loading.accept(true);
 		} else {

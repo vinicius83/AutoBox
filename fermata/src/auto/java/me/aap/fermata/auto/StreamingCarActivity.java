@@ -56,7 +56,7 @@ public class StreamingCarActivity extends CarActivity {
 		Bundle screen = MainCarActivity.lastScreen;
 		if (screen != null) {
 			MainCarActivity.lastScreen = null;
-			startCarActivity(new Intent(this, PlayerCarService.class)
+			MainCarActivity.launchPlayer(this, new Intent(this, PlayerCarService.class)
 					.putExtra(MainCarActivity.PLAYER_SCREEN, screen));
 		} else if (launchDefault) {
 			String start = AutoBoxSettings.prefs(this).getString(AutoBoxSettings.START_APP, "menu");
@@ -144,12 +144,15 @@ public class StreamingCarActivity extends CarActivity {
 	}
 
 	private void open(Shortcut shortcut) {
+		firstLaunch = false;
+		MainCarActivity.lastScreen = null;
+		android.util.Log.i("AutoBoxNav", "Selected " + shortcut.id());
 		boolean web = AutoBoxSettings.streamingUrl(shortcut.id()) != null;
 		if (web || shortcut.player()) {
 			var intent = new Intent(this, PlayerCarService.class);
 			if (web) intent.setAction(MainActivityDelegate.STREAMING_PREFIX + shortcut.id());
 			else if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
-			startCarActivity(intent);
+			MainCarActivity.launchPlayer(this, intent);
 		} else {
 			MirrorActivity.requestLaunch(shortcut.pkg());
 			var intent = new Intent(this, StreamingMirrorService.class);
