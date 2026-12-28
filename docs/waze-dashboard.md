@@ -4,8 +4,11 @@ No Desktop Head Unit 2.0 em 800 × 480, com Android Auto 18.2.664664-release,
 o Waze apareceu à esquerda e o YouTube Music no cartão inferior direito.
 O processo de projeção criou um display virtual chamado `Dashboard` de
 304 × 390. A área lateral observada começa em (486, 10) e o cartão de
-mídia em (486, 211). A associação do display ao cartão ainda precisa de
-confirmação visual.
+mídia em (486, 211). Em 28/12/2026, com o módulo AutoBox ativo apenas
+no Android Auto, o simulador mostrou a marca em (494, 218), sobre o cartão
+do YouTube Music. Após dez segundos ela desapareceu. O mapa do Waze
+permaneceu visível. O teste confirma a sobreposição de texto nessa área.
+A reprodução de vídeo e a interação por toque ainda precisam de testes.
 
 ## Calibração no simulador
 
