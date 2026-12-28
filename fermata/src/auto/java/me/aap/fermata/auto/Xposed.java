@@ -65,6 +65,10 @@ public class Xposed implements IXposedHookLoadPackage {
 		log("[Fermata] Hooking into package " + pkgName);
 
 		if (AA_PKG.equals(pkgName) || APPLICATION_ID.equals(pkgName)) {
+			if (me.aap.fermata.BuildConfig.DASHBOARD_PROBE &&
+					(AA_PKG + ":projection").equals(lpparam.processName)) {
+				DashboardProbe.install(lpparam.classLoader);
+			}
 			if (VERSION.SDK_INT >= VERSION_CODES.R) {
 				findAndHookMethod(InstallSourceInfo.class, "getInitiatingPackageName",
 						new XC_MethodHook() {

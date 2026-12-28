@@ -17,6 +17,7 @@ android {
         versionName VERSION_NAME
         base.archivesName = streamingBuild ? "autobox-$versionName" : "fermata-$versionName"
         buildConfigField "boolean", "AUTOBOX", streamingBuild.toString()
+        buildConfigField "boolean", "DASHBOARD_PROBE", (streamingBuild && project.hasProperty('DASHBOARD_PROBE')).toString()
 
         ndk {
             //noinspection ChromeOsAbiSupport
