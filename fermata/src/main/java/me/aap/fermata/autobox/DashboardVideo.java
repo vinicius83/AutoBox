@@ -17,13 +17,18 @@ import android.widget.FrameLayout;
 
 import java.util.Arrays;
 
+import me.aap.fermata.media.service.MediaSessionCallback;
+
 /** Main-thread rendezvous between the parked YouTube view and the projection surface. */
 public final class DashboardVideo extends Service {
 	private static final String TAG = "AutoBoxDashboard";
 	private static DashboardVideo instance;
 	private static Object owner;
 	private static ViewGroup video;
-	private static Runnable recoverPlayback;
+	private static MediaSessionCallback session;
+	private static Runnable resumeWebView;
+	private final Handler handler = new Handler(android.os.Looper.getMainLooper());
+	private int generation;
 	private ViewGroup original;
 	private int index;
 	private ViewGroup.LayoutParams params;
@@ -32,12 +37,14 @@ public final class DashboardVideo extends Service {
 	private Surface surface;
 	private Messenger peer;
 
-	public static boolean offer(Object fragment, ViewGroup view, Runnable recover) {
+	public static boolean offer(Object fragment, ViewGroup view, MediaSessionCallback callback,
+								Runnable resume) {
 		if (view.getChildCount() == 0 || !(view.getParent() instanceof ViewGroup)) return false;
 		if (owner != null) withdraw(owner);
 		owner = fragment;
 		video = view;
-		recoverPlayback = recover;
+		session = callback;
+		resumeWebView = resume;
 		Log.i(TAG, "YouTube fullscreen available");
 		if (instance != null) instance.attachVideo();
 		return true;
@@ -48,7 +55,8 @@ public final class DashboardVideo extends Service {
 		if (instance != null) instance.restore();
 		owner = null;
 		video = null;
-		recoverPlayback = null;
+		session = null;
+		resumeWebView = null;
 	}
 
 	@Override
@@ -69,9 +77,6 @@ public final class DashboardVideo extends Service {
 			attachVideo();
 		} else if (msg.what == 2 && msg.replyTo.equals(peer)) {
 			disconnect();
-		} else if (msg.what == 3 && msg.replyTo.equals(peer) && window != null &&
-				window.isShowing() && recoverPlayback != null) {
-			recoverPlayback.run();
 		}
 		return true;
 	}
@@ -96,11 +101,64 @@ public final class DashboardVideo extends Service {
 			parent.removeView(video);
 			host.addView(video, new FrameLayout.LayoutParams(-1, -1));
 			notifyPeer(1);
+			resumeWebView.run();
+			monitorPlayback();
 			Log.i(TAG, "YouTube attached");
 		} catch (RuntimeException e) {
 			Log.w(TAG, "Cannot present YouTube", e);
 			restore();
 		}
+	}
+
+	// The media card extrapolates time even when the WebView is suspended.
+	// Sample the actual player clock independently of dashboard layout events.
+	private void monitorPlayback() {
+		int token = ++generation;
+		var engine = session.getEngine();
+		if (engine == null) return;
+		handler.postDelayed(new Runnable() {
+			long previous = -1;
+			int stalled;
+			boolean retried;
+
+			boolean current() {
+				return generation == token && session != null && session.getEngine() == engine &&
+						engine.getSource() != null && window != null && window.isShowing();
+			}
+
+			@Override
+			public void run() {
+				if (!current() || !session.isPlaying()) return;
+				var source = engine.getSource();
+				engine.getPosition().main().onSuccess(position -> {
+					if (!current() || !session.isPlaying() || source != engine.getSource()) return;
+					if (previous < 0 || Math.abs(position - previous) > 50) {
+						if (previous >= 0 && retried) Log.i(TAG, "Playback moving after recovery");
+						stalled = 0;
+						retried = false;
+					} else {
+						stalled++;
+					}
+					previous = position;
+					if (stalled < 2) {
+						handler.postDelayed(this, 1000);
+						return;
+					}
+					Log.i(TAG, retried ? "Still stalled; pausing media card" : "Stalled; cycling media session");
+					session.onPause();
+					if (retried) return;
+					retried = true;
+					stalled = 0;
+					handler.postDelayed(() -> {
+						if (!current() || source != engine.getSource() || session.getPlaybackState().getState() !=
+								android.support.v4.media.session.PlaybackStateCompat.STATE_PAUSED) return;
+						resumeWebView.run();
+						session.onPlay();
+						handler.postDelayed(this, 1500);
+					}, 450);
+				});
+			}
+		}, 500);
 	}
 
 	private void notifyPeer(int state) {
@@ -111,6 +169,8 @@ public final class DashboardVideo extends Service {
 	}
 
 	private void restore() {
+		generation++;
+		handler.removeCallbacksAndMessages(null);
 		notifyPeer(2);
 		if (original != null) {
 			if (video.getParent() instanceof ViewGroup p) p.removeView(video);

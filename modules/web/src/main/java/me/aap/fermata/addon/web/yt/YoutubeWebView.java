@@ -333,18 +333,6 @@ public class YoutubeWebView extends FermataWebView {
 		return true;
 	}
 
-	void recoverDashboardVideo() {
-		onResume();
-		evaluateJavascript("""
-				(() => {
-				  const v = document.querySelector('video');
-				  if (!v || v.ended || v.seeking || v.fermataStopped || v.readyState < 2) return;
-				  if (!v.paused) v.pause();
-				  v.play().catch(() => {});
-				})()
-				""", null);
-	}
-
 	void play() {
 		loadUrl("javascript:var v = document.querySelector('video'); if (v != null) v.play();");
 	}

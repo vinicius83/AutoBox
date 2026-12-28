@@ -69,8 +69,6 @@ final class DashboardProbe {
 		private boolean bound;
 		private boolean active;
 		private int frames;
-		private final Runnable checkFrames = this::checkFrames;
-		private int initialFrames;
 
 		Preview(ViewGroup root) {
 			super(root.getContext());
@@ -83,7 +81,6 @@ final class DashboardProbe {
 			reply = new Messenger(new Handler(root.getHandler().getLooper(), msg -> {
 				active = msg.what == 1;
 				setAlpha(active ? 1f : 0f);
-				watchFrames();
 				Log.i(TAG, "YouTube active=" + active);
 				return true;
 			}));
@@ -161,26 +158,6 @@ final class DashboardProbe {
 		}
 
 		@Override
-		protected void onWindowVisibilityChanged(int visibility) {
-			super.onWindowVisibilityChanged(visibility);
-			if (active) watchFrames();
-		}
-
-		private void watchFrames() {
-			removeCallbacks(checkFrames);
-			if (!active || getWindowVisibility() != VISIBLE) return;
-			initialFrames = frames;
-			postDelayed(checkFrames, 1500);
-		}
-
-		private void checkFrames() {
-			// A single still frame may arrive when the presentation is attached.
-			if (!active || !isShown() || surface == null || frames - initialFrames > 2) return;
-			Log.i(TAG, "No moving frames after dashboard became visible");
-			send(3, null);
-		}
-
-		@Override
 		public void onSurfaceTextureUpdated(SurfaceTexture t) {
 			if (++frames % 120 == 1) Log.i(TAG, "Surface updates=" + frames);
 		}
@@ -203,7 +180,6 @@ final class DashboardProbe {
 
 		@Override
 		protected void onDetachedFromWindow() {
-			removeCallbacks(checkFrames);
 			if (root.getViewTreeObserver().isAlive())
 				root.getViewTreeObserver().removeOnGlobalLayoutListener(this);
 			super.onDetachedFromWindow();

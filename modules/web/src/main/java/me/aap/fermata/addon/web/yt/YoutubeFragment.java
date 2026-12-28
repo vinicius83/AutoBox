@@ -140,13 +140,8 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 				!(a.getMediaSessionCallback().getEngine() instanceof YoutubeMediaEngine engine)
 				|| engine.getWebView() != web) return false;
 		ViewGroup container = web.getWebChromeClient().getFullScreenView();
-		var session = a.getMediaSessionCallback();
-		boolean offered = DashboardVideo.offer(this, (ViewGroup) container.getChildAt(0), () -> {
-			if (session.getEngine() == engine && session.isPlaying() && getWebView() == web)
-				web.recoverDashboardVideo();
-		});
-		if (offered) web.onResume();
-		return offered;
+		return DashboardVideo.offer(this, (ViewGroup) container.getChildAt(0),
+				a.getMediaSessionCallback(), web::onResume);
 	}
 
 	@Override
