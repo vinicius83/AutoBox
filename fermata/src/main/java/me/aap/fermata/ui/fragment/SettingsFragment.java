@@ -757,23 +757,25 @@ public class SettingsFragment extends MainActivityFragment
 				o.title = R.string.use_dpad_cursor;
 			});
 		}
-		ps.addListPref(o -> {
-			o.store = a.getPrefs();
-			o.pref = nbPos;
-			o.title = R.string.nav_bar_pos;
-			o.subtitle = R.string.nav_bar_pos_sub;
-			o.formatSubtitle = true;
-			o.values = new int[]{R.string.nav_bar_pos_bottom, R.string.nav_bar_pos_left,
-					R.string.nav_bar_pos_right};
-		});
-		ps.addFloatPref(o -> {
-			o.store = a.getPrefs();
-			o.pref = nbSize;
-			o.title = R.string.nav_bar_size;
-			o.scale = 0.05f;
-			o.seekMin = 10;
-			o.seekMax = 40;
-		});
+		if (!BuildConfig.AUTOBOX) {
+			ps.addListPref(o -> {
+				o.store = a.getPrefs();
+				o.pref = nbPos;
+				o.title = R.string.nav_bar_pos;
+				o.subtitle = R.string.nav_bar_pos_sub;
+				o.formatSubtitle = true;
+				o.values = new int[]{R.string.nav_bar_pos_bottom, R.string.nav_bar_pos_left,
+						R.string.nav_bar_pos_right};
+			});
+			ps.addFloatPref(o -> {
+				o.store = a.getPrefs();
+				o.pref = nbSize;
+				o.title = R.string.nav_bar_size;
+				o.scale = 0.05f;
+				o.seekMin = 10;
+				o.seekMax = 40;
+			});
+		}
 		ps.addFloatPref(o -> {
 			o.store = a.getPrefs();
 			o.pref = tbSize;

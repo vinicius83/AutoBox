@@ -16,6 +16,7 @@ import static android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED;
 import static android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static me.aap.fermata.BuildConfig.AUTO;
+import static me.aap.fermata.BuildConfig.AUTOBOX;
 import static me.aap.fermata.action.KeyEventHandler.handleKeyEvent;
 import static me.aap.fermata.ui.activity.MainActivityPrefs.BRIGHTNESS;
 import static me.aap.fermata.ui.activity.MainActivityPrefs.CHANGE_BRIGHTNESS;
@@ -570,6 +571,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		return getPrefs().getToolBarSizePref(this);
 	}
 
+	@Nullable
 	public NavBarView getNavBar() {
 		return navBar;
 	}
@@ -611,7 +613,7 @@ public class MainActivityDelegate extends ActivityDelegate
 			int visibility = barsHidden ? GONE : VISIBLE;
 			ToolBarView tb = getToolBar();
 			if (tb.getMediator() != ToolBarView.Mediator.Invisible.instance) tb.setVisibility(visibility);
-			getNavBar().setVisibility(visibility);
+			if (navBar != null) navBar.setVisibility(visibility);
 		});
 	}
 
@@ -1013,7 +1015,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		a.setContentView(getLayout());
 		toolBar = a.findViewById(R.id.tool_bar);
 		progressBar = a.findViewById(R.id.content_loading_progress);
-		navBar = a.findViewById(R.id.nav_bar);
+		navBar = AUTOBOX ? null : a.findViewById(R.id.nav_bar);
 		body = a.findViewById(R.id.body_layout);
 		controlPanel = a.findViewById(R.id.control_panel);
 		floatingButton = a.findViewById(R.id.floating_button);
@@ -1034,6 +1036,7 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	@LayoutRes
 	private int getLayout() {
+		if (AUTOBOX) return R.layout.main_activity;
 		MainActivityPrefs prefs = getPrefs();
 		return switch (prefs.getNavBarPosPref(this)) {
 			case NavBarView.POSITION_LEFT -> R.layout.main_activity_left;
@@ -1066,7 +1069,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	public void onPreferenceChanged(PreferenceStore store, List<PreferenceStore.Pref<?>> prefs) {
 		if (MainActivityPrefs.hasThemePref(this, prefs)) {
 			recreate();
-		} else if (MainActivityPrefs.hasNavBarPosPref(this, prefs)) {
+		} else if (!AUTOBOX && MainActivityPrefs.hasNavBarPosPref(this, prefs)) {
 			recreate();
 		} else if (MainActivityPrefs.hasTextIconSizePref(this, prefs)) {
 			if (floatingButton != null) floatingButton.setScale(getPrefs().getTextIconSizePref(this));

@@ -1,6 +1,9 @@
 if (gradle.ext.enableGoogleServices) apply plugin: 'com.google.gms.google-services'
 
 android {
+    // Only the full Fermata player includes the bottom and side navigation bars.
+    sourceSets.main.res.srcDir(project.hasProperty('FERMATA_FULL_BUILD') ?
+            'src/fermataFull/res' : 'src/autobox/res')
     defaultConfig {
         def streamingBuild = !project.hasProperty('FERMATA_FULL_BUILD')
         manifestPlaceholders = [

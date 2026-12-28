@@ -1,0 +1,6 @@
+<resources>
+    <!-- Keep resource IDs used by the shared player without packaging the full layouts. -->
+    <item type="id" name="nav_bar" />
+    <item type="layout" name="main_activity_left">@layout/main_activity</item>
+    <item type="layout" name="main_activity_right">@layout/main_activity</item>
+</resources>

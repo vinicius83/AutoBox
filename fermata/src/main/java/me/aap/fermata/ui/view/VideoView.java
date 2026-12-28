@@ -504,7 +504,7 @@ public class VideoView extends FrameLayout
 			return MediaItemListView.focusSearchActive(getContext(), focused);
 		} else if (direction == FOCUS_RIGHT) {
 			NavBarView n = a.getNavBar();
-			if (n.isRight()) return n.focusSearch();
+			if (n != null && n.isRight()) return n.focusSearch();
 		}
 
 		return focused;

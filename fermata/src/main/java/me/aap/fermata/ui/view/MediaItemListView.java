@@ -298,7 +298,7 @@ public class MediaItemListView extends RecyclerView implements PreferenceStore.L
 	private View focusLeft(@Nullable View focused) {
 		MainActivityDelegate a = getActivity();
 		NavBarView n = a.getNavBar();
-		if (isVisible(n) && n.isLeft()) return n.focusSearch();
+		if (n != null && isVisible(n) && n.isLeft()) return n.focusSearch();
 		List<MediaItemWrapper> list = getAdapter().getList();
 		return ((list != null) && !list.isEmpty()) ? focusTo(focused, list, 0) : focused;
 	}
@@ -310,7 +310,7 @@ public class MediaItemListView extends RecyclerView implements PreferenceStore.L
 		View v = a.getFloatingButton();
 		if (isVisible(v)) return v;
 		NavBarView n = a.getNavBar();
-		return (isVisible(n) && n.isRight()) ? n.focusSearch() : focused;
+		return (n != null && isVisible(n) && n.isRight()) ? n.focusSearch() : focused;
 	}
 
 	private View focusUp(@Nullable View focused) {
@@ -327,7 +327,7 @@ public class MediaItemListView extends RecyclerView implements PreferenceStore.L
 		if (isVisible(p)) return p.focusSearch();
 
 		NavBarView n = a.getNavBar();
-		if (isVisible(n) && n.isBottom()) return n.focusSearch();
+		if (n != null && isVisible(n) && n.isBottom()) return n.focusSearch();
 
 		List<MediaItemWrapper> list = getAdapter().getList();
 		return ((list != null) && !list.isEmpty()) ? focusTo(focused, list, 0) : focused;

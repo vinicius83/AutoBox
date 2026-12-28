@@ -40,7 +40,7 @@ public class VideoInfoView extends ConstraintLayout
 
 	public VideoInfoView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
 		super(context, attrs, defStyleAttr);
-		inflate(context, R.layout.video_info_layout, this);
+		inflate(context, COMPACT ? R.layout.autobox_video_title : R.layout.video_info_layout, this);
 		getActivity().onSuccess(a -> {
 			a.addBroadcastListener(this, ACTIVITY_DESTROY);
 			a.getMediaServiceBinder().addBroadcastListener(this);
@@ -80,6 +80,8 @@ public class VideoInfoView extends ConstraintLayout
 		setData(newItem, getDsc, getMd);
 	}
 
+	private static final boolean COMPACT = me.aap.fermata.BuildConfig.AUTOBOX && me.aap.fermata.BuildConfig.AUTO;
+
 	public void setData(PlayableItem item, FutureSupplier<MediaDescriptionCompat> getDsc,
 											FutureSupplier<MediaMetadataCompat> getMd) {
 		if (getDsc.isDone() && !getDsc.isFailed()) {
@@ -94,10 +96,11 @@ public class VideoInfoView extends ConstraintLayout
 			}
 		} else {
 			getTitleView().setText(item.getName());
-			getIconView().setVisibility(GONE);
-			getSubtitleView().setVisibility(GONE);
-			getSubtitleView().setVisibility(GONE);
-			getDescriptionView().setVisibility(GONE);
+			if (!COMPACT) {
+				getIconView().setVisibility(GONE);
+				getSubtitleView().setVisibility(GONE);
+				getDescriptionView().setVisibility(GONE);
+			}
 
 			getDsc.main().onSuccess(dsc -> getActivity().onSuccess(a -> {
 				if (isCurrent(a, item)) {
@@ -112,6 +115,10 @@ public class VideoInfoView extends ConstraintLayout
 
 	public void setDescription(PlayableItem item, MediaDescriptionCompat md) {
 		if (md == null) return;
+		if (COMPACT) {
+			getTitleView().setText(isNullOrBlank(md.getTitle()) ? item.getName() : md.getTitle());
+			return;
+		}
 		Uri i = md.getIconUri();
 		CharSequence t = md.getTitle();
 		CharSequence s = md.getSubtitle();
@@ -137,7 +144,7 @@ public class VideoInfoView extends ConstraintLayout
 	}
 
 	public void setMetadata(PlayableItem item, MediaMetadataCompat md) {
-		if (md == null) return;
+		if (COMPACT || md == null) return;
 		String i = md.getString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI);
 		String s = md.getString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE);
 		String d = md.getString(MediaMetadataCompat.METADATA_KEY_DISPLAY_DESCRIPTION);

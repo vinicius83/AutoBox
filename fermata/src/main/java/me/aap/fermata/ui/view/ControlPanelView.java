@@ -498,7 +498,7 @@ public class ControlPanelView extends ConstraintLayout
 		} else if (direction == FOCUS_DOWN) {
 			if (!isLine1(focused)) {
 				NavBarView n = getActivity().getNavBar();
-				if (isVisible(n) && n.isBottom()) return n.focusSearch();
+				if (n != null && isVisible(n) && n.isBottom()) return n.focusSearch();
 			}
 		}
 

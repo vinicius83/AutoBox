@@ -204,7 +204,7 @@ public class ToolBarView extends ConstraintLayout implements ActivityListener,
 			}
 			if (direction != FOCUS_UP) return null;
 			NavBarView nb = a.getNavBar();
-			return nb.isBottom() && isVisible(nb) ? nb.focusSearch() : null;
+			return nb != null && nb.isBottom() && isVisible(nb) ? nb.focusSearch() : null;
 		}
 
 		default void addView(ToolBarView tb, View v, @IdRes int id) {

@@ -65,7 +65,7 @@ public class FloatingButtonMediator implements BackMenu {
 		if (direction == FOCUS_RIGHT) {
 			Context ctx = fb.getContext();
 			NavBarView n = MainActivityDelegate.get(ctx).getNavBar();
-			return (isVisible(n) && n.isRight()) ? n.focusSearch() :
+			return (n != null && isVisible(n) && n.isRight()) ? n.focusSearch() :
 					MediaItemListView.focusSearchLast(ctx, fb);
 		} else if (direction == FOCUS_LEFT) {
 			return MediaItemListView.focusSearchActive(fb.getContext(), fb);
