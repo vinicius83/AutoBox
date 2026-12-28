@@ -276,7 +276,9 @@ public class AutoBoxActivity extends AppCompatActivity {
 		var labels = column();
 		labels.setPadding(dp(10), 0, dp(4), 0);
 		labels.addView(text(shortcut.label(this), 17, TEXT, true));
-		if (shortcut.pkg() == null || shortcut.player())
+		if (AutoBoxSettings.streamingUrl(shortcut.id()) != null)
+			labels.addView(text("Player web experimental", 12, SUB, false));
+		else if (shortcut.pkg() == null || shortcut.player())
 			labels.addView(text("Integrado ao AutoBox", 12, SUB, false));
 		top.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
 		var toggle = new SwitchCompat(this);

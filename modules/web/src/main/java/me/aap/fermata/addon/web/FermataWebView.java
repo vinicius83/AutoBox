@@ -61,6 +61,10 @@ public class FermataWebView extends WebView
 	private FermataWebClient webClient;
 	private FermataChromeClient chrome;
 	private boolean keyNavigation;
+	private int inputSession;
+	private boolean positioningInput;
+	private float originalTranslationY;
+	private final Runnable checkKeyboard = this::checkKeyboardVisibility;
 
 	public FermataWebView(Context context) {
 		this(context, null);
@@ -150,6 +154,7 @@ public class FermataWebView extends WebView
 		boolean v = a.getPreferenceStore().getBooleanPref(a.getDesktopVersionPref());
 		String ua = v ? UserAgent.getUaDesktop(s, a) : UserAgent.getUa(s, a);
 		s.setUseWideViewPort(v);
+		s.setLoadWithOverviewMode(v);
 
 		try {
 			Log.d("Setting User-Agent to " + ua);
@@ -226,6 +231,7 @@ public class FermataWebView extends WebView
 	}
 
 	protected void pageLoaded(String uri) {
+		CookieManager.getInstance().flush();
 		addFocusHighlight();
 		getAddon().setLastUrl(uri);
 		getActivity().onSuccess(a -> {
@@ -239,8 +245,6 @@ public class FermataWebView extends WebView
 				wm.setAddress(tb, uri);
 				wm.setButtonsVisibility(tb, canGoBack(), canGoForward());
 			}
-
-			CookieManager.getInstance().flush();
 		});
 	}
 
@@ -307,37 +311,99 @@ public class FermataWebView extends WebView
 	private void checkTextInput() {
 		if (!BuildConfig.AUTO || isKeyboardActive()) return;
 
-		Log.d("checkTextInput");
-		loadUrl("javascript:\n" + "function checkInput() {\n" + "  var e =  document.activeElement;" +
-				"\n" + "  if (e == null) return;\n" + "  if (e instanceof HTMLInputElement) {\n" + "    " +
-				JS_EVENT + '(' + JS_EDIT + ", e.value);\n" +
-				"  } else if(e.getAttribute('contenteditable') == 'true') {\n" + "    " + JS_EVENT + '(' +
-				JS_EDIT + ", e.innerText);\n" + "  }\n" + "}\n" + "setTimeout(checkInput, 500);");
+		evaluateJavascript(String.format("""
+				setTimeout(() => {
+				  const field = document.activeElement;
+				  const editable = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement;
+				  if (!editable && !field?.isContentEditable) return;
+				  window.__autoBoxField = field;
+				  window.__autoBoxDigits = null;
+				  if (field instanceof HTMLInputElement &&
+				      /(^|[.])(disneyplus|mydisney|disney)[.]com$/.test(location.hostname)) {
+				    for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+				      const getBoxes = () => [...parent.querySelectorAll('input')].filter(box =>
+				        box.getClientRects().length && !box.disabled && !box.readOnly &&
+				        ['text','tel','number','password'].includes(box.type));
+				      const boxes = getBoxes();
+				      if (boxes.length < 4) continue;
+				      if (boxes.length <= 8 && boxes.includes(field) &&
+				          (boxes.length === 6 || boxes.every(box => box.maxLength === 1)) &&
+				          boxes.every(box => /^[0-9]?$/.test(box.value))) {
+				        const index = boxes.indexOf(field);
+				        let start = index;
+				        while (start > 0 && boxes[start - 1].value) start--;
+				        const prefix = boxes.slice(start, index + 1).map(box => box.value).join('');
+				        window.__autoBoxDigits = {getBoxes, start, count: boxes.length, previous: prefix};
+				        %s(%d, prefix);
+				        return;
+				      }
+				      break;
+				    }
+				  }
+				  %s(%d, editable ? field.value : field.innerText);
+				}, 500);
+				""", JS_EVENT, JS_EDIT, JS_EVENT, JS_EDIT), null);
 	}
 
 	private void setTextInput(CharSequence text) {
 		if (!BuildConfig.AUTO) return;
 
-		Log.d(text);
-		loadUrl(
-				"javascript:\n" + "var e =  document.activeElement;\n" + "var text = '" + text + "';\n" +
-						"if (e.isContentEditable) e.innerText = text;\n" + "else e.value = text;\n" +
-						"e.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));\n" +
-						"e.dispatchEvent(new KeyboardEvent('keypress', { bubbles: true }));\n" +
-						"e.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: " +
-						"'insertText' }));\n" +
-						"e.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));\n" +
-						"e.dispatchEvent(new Event('change', { bubbles: true }));");
+		evaluateJavascript(String.format("""
+				((value) => {
+				  const group = window.__autoBoxDigits;
+				  if (group) {
+				    const {getBoxes, start, count, previous} = group;
+				    const digits = value.replace(/[^0-9]/g, '').slice(0, count - start);
+				    if (digits === previous) return;
+				    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+				    // Compare keyboard buffers: the site can mask or replace a box after input.
+				    for (let i = 0; i < Math.max(previous.length, digits.length); i++) {
+				      if (previous[i] === digits[i]) continue;
+				      const boxes = getBoxes();
+				      if (boxes.length !== count) return;
+				      const box = boxes[start + i];
+				      const digit = digits[i] || '';
+				      if (box.value === digit) continue;
+				      box.focus();
+				      setter.call(box, digit);
+				      box.dispatchEvent(new InputEvent('input', {
+				        bubbles: true, composed: true, data: digit || null,
+				        inputType: digit ? 'insertText' : 'deleteContentBackward'
+				      }));
+				    }
+				    group.previous = digits;
+				    const boxes = getBoxes();
+				    if (boxes.length === count && start + digits.length < count)
+				      boxes[start + digits.length].focus();
+				    return;
+				  }
+				  const field = window.__autoBoxField || document.activeElement;
+				  if (!field?.isConnected) return;
+				  if (field.isContentEditable) {
+				    field.innerText = value;
+				  } else {
+				    if (field.disabled || field.readOnly) return;
+				    const proto = field instanceof HTMLTextAreaElement
+				      ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+				    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+				    if (field.value === value) return;
+				    // Use the native setter so controlled forms detect the input event.
+				    Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, value);
+				  }
+				  field.dispatchEvent(new InputEvent('input', {
+				    bubbles: true, composed: true, inputType: 'insertReplacementText', data: value
+				  }));
+				  field.dispatchEvent(new Event('change', { bubbles: true }));
+				})(%s);
+				""", org.json.JSONObject.quote(text.toString())), null);
 	}
-
-
 	protected void submitForm() {
 		if (!BuildConfig.AUTO) return;
 		loadUrl("""
 				javascript:
-				var ae = document.activeElement;
+				var ae = window.__autoBoxField || document.activeElement;
 				if (ae.form != null) {
-				  ae.form.submit();
+				  if (ae.form.requestSubmit) ae.form.requestSubmit(); else ae.form.submit();
 				} else {
 				  var e = new KeyboardEvent('keydown',
 				  { code: 'Enter', key: 'Enter', keyCode: 13, view: window, bubbles: true });
@@ -361,11 +427,76 @@ public class FermataWebView extends WebView
 			}
 
 			et.setOnEditorActionListener(this);
+			if (isCar()) {
+				resetInputPosition();
+				originalTranslationY = getTranslationY();
+				positioningInput = true;
+				positionInput();
+				int session = inputSession;
+				postDelayed(() -> {
+					if (positioningInput && session == inputSession) positionInput();
+				}, 350);
+				postDelayed(checkKeyboard, 500);
+			}
 		});
+	}
+
+	private void positionInput() {
+		int session = ++inputSession;
+		evaluateJavascript("""
+				(() => {
+				  const field = window.__autoBoxField;
+				  if (!field?.isConnected) return 0;
+				  const viewport = window.visualViewport;
+				  const height = viewport?.height || innerHeight;
+				  const top = () => field.getBoundingClientRect().top - (viewport?.offsetTop || 0);
+				  const margin = Math.min(10, height * 0.04);
+				  if (top() < 0 || top() > margin) {
+				    field.scrollIntoView({block:'start', inline:'nearest', behavior:'instant'});
+				    if (top() < margin) window.scrollBy({top:top() - margin, behavior:'instant'});
+				  }
+				  return Math.max(0, (top() - margin) / height);
+				})()
+				""", result -> {
+			if (session != inputSession || result == null || "null".equals(result)) return;
+			// Fixed dialogs and short pages may have no remaining scroll range.
+			float shift = Math.min(1f, Float.parseFloat(result)) * getHeight();
+			setTranslationY(originalTranslationY - shift);
+		});
+	}
+
+	private void checkKeyboardVisibility() {
+		if (!isKeyboardActive()) {
+			resetInputPosition();
+			return;
+		}
+		// The car host can dismiss the keyboard without an editor action.
+		postDelayed(checkKeyboard, 250);
+	}
+
+	private void resetInputPosition() {
+		if (!positioningInput) return;
+		positioningInput = false;
+		inputSession++;
+		removeCallbacks(checkKeyboard);
+		setTranslationY(originalTranslationY);
+	}
+
+	@Override
+	protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+		super.onSizeChanged(w, h, oldW, oldH);
+		if (positioningInput && h > 0) positionInput();
+	}
+
+	@Override
+	protected void onDetachedFromWindow() {
+		resetInputPosition();
+		super.onDetachedFromWindow();
 	}
 
 	public void hideKeyboard() {
 		if (!BuildConfig.AUTO) return;
+		resetInputPosition();
 		getActivity().onSuccess(a -> a.getAppActivity().stopInput());
 	}
 
@@ -406,6 +537,7 @@ public class FermataWebView extends WebView
 			FermataActivity a = getActivity().map(MainActivityDelegate::getAppActivity).peek();
 
 			if ((a != null) && a.isInputActive()) {
+				resetInputPosition();
 				a.stopInput();
 				return true;
 			}

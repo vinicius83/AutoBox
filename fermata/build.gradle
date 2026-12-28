@@ -80,13 +80,15 @@ android {
 
         auto {
             manifestPlaceholders += [phoneLauncherCategory: project.hasProperty('FERMATA_FULL_BUILD') ? 'android.intent.category.LAUNCHER' : 'io.github.vinicius83.autobox.INTERNAL_PLAYER',
+                                     mediaBrowserAction: 'android.media.browse.MediaBrowserService',
+                                     mediaSearchAction: 'android.media.action.MEDIA_PLAY_FROM_SEARCH',
                                      autoBoxPanelEnabled: !project.hasProperty('FERMATA_FULL_BUILD')]
             dimension "version"
             applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
             resValue "string", "app_name", project.getProperties()
                     .getOrDefault('APP_NAME', project.hasProperty('FERMATA_FULL_BUILD') ? "@string/app_name_auto" : "AutoBox")
-            resValue "string", "media_service_name", "@string/media_service_name_auto"
-            resValue "drawable", "media_service_icon", "@drawable/media_service"
+            resValue "string", "media_service_name", project.hasProperty('FERMATA_FULL_BUILD') ? "@string/media_service_name_auto" : "AutoBox Áudio"
+            resValue "drawable", "media_service_icon", project.hasProperty('FERMATA_FULL_BUILD') ? "@drawable/media_service" : "@drawable/autobox_launcher"
             buildConfigField "boolean", 'AUTO', 'true'
             buildConfigField "boolean", 'ENABLE_GS', "${gradle.ext.enableGoogleServices}"
 

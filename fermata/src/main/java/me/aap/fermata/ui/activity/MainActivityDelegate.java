@@ -155,6 +155,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	public static final String INTENT_ACTION_UPDATE = "update";
 	public static final String INTENT_ACTION_FINISH = "finish";
 	public static final String INTENT_ACTION_YOUTUBE = "open_youtube";
+	public static final String STREAMING_PREFIX = "autobox.web.";
 	private static final String INTENT_SCHEME = "fermata";
 	private final HandlerExecutor handler = new HandlerExecutor(App.get().getHandler().getLooper());
 	private final NavBarMediator navBarMediator = new NavBarMediator();
@@ -284,6 +285,15 @@ public class MainActivityDelegate extends ActivityDelegate
 	}
 
 	private FutureSupplier<Boolean> handleIntent(Intent intent) {
+		String intentAction = intent.getAction();
+		if (intentAction != null && intentAction.startsWith(STREAMING_PREFIX)) {
+			String id = intentAction.substring(STREAMING_PREFIX.length());
+			String url = me.aap.fermata.autobox.AutoBoxSettings.streamingUrl(id);
+			if (url == null || !AddonManager.get().hasAddon(R.id.web_browser_fragment))
+				return completed(false);
+			showFragment(R.id.web_browser_fragment, url);
+			return completed(true);
+		}
 		if (INTENT_ACTION_YOUTUBE.equals(intent.getAction()) &&
 				AddonManager.get().hasAddon(R.id.youtube_fragment)) {
 			showFragment(R.id.youtube_fragment);

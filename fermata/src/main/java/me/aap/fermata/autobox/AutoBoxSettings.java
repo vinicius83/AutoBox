@@ -59,6 +59,22 @@ public final class AutoBoxSettings {
 
 	private AutoBoxSettings() {}
 
+	public static String streamingUrl(String id) {
+		if (id == null) return null;
+		return switch (id) {
+			case "netflix" -> "https://www.netflix.com/browse";
+			case "prime" -> "https://www.primevideo.com/";
+			case "disney" -> "https://www.disneyplus.com/";
+			case "hbo" -> "https://www.hbomax.com/br/pt";
+			case "globo" -> "https://globoplay.globo.com/";
+			case "paramount" -> "https://www.paramountplus.com/br/";
+			case "crunchyroll" -> "https://www.crunchyroll.com/pt-br";
+			case "universal" -> "https://www.universalplus.com/";
+			case "pluto" -> "https://pluto.tv/br/";
+			default -> null;
+		};
+	}
+
 	public static SharedPreferences prefs(Context context) {
 		return context.getSharedPreferences("autobox_settings", Context.MODE_PRIVATE);
 	}

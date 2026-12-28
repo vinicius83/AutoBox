@@ -65,11 +65,16 @@ import me.aap.utils.ui.menu.OverlayMenu;
  */
 public class MainCarActivity extends CarActivity implements FermataActivity {
 	static FermataMediaServiceConnection service;
+	static final String PLAYER_SCREEN = "autobox.playerScreen";
+	// Keep only navigation IDs while Android Auto switches between apps.
+	static Bundle lastScreen;
+	private boolean leavingPlayer;
 	@SuppressWarnings("unchecked")
 	@NonNull
 	private FutureSupplier<MainActivityDelegate> delegate =
 			(FutureSupplier<MainActivityDelegate>) NO_DELEGATE;
 	private CarEditText editText;
+	private PcKeyboard pcKeyboard;
 	private TextWatcher textWatcher;
 
 	@NonNull
@@ -112,25 +117,42 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 		MainActivityDelegate d = new MainActivityDelegate(this, s.createBinder());
 		ActivityDelegate.setContextToDelegate(ctx -> d);
 		delegate = completed(d);
-		d.onActivityCreate(state);
+		Intent intent = getIntent();
+		Bundle screen = intent == null ? null : intent.getBundleExtra(PLAYER_SCREEN);
+		d.onActivityCreate(screen != null ? screen : state);
 		return d;
 	}
 
 	@Override
 	public void onResume() {
 		super.onResume();
+		lastScreen = null;
+		leavingPlayer = false;
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityResume);
 	}
 
 	@Override
+	public void onBackPressed() {
+		leavingPlayer = getSupportFragmentManager().getBackStackEntryCount() == 0;
+		super.onBackPressed();
+	}
+
+	@Override
 	public void onStop() {
+		MainActivityDelegate d = delegate.peek();
+		if (!leavingPlayer && d != null && d.getActiveFragment() != null) {
+			lastScreen = new Bundle();
+			lastScreen.putInt("navId", d.getActiveNavItemId());
+			lastScreen.putInt("fragmentId", d.getActiveFragmentId());
+		}
 		super.onStop();
-		getActivityDelegate().onSuccess(d -> d.getMediaSessionCallback().onCarScreenLeft());
+		getActivityDelegate().onSuccess(activity -> activity.getMediaSessionCallback().onCarScreenLeft());
 	}
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public void onDestroy() {
+		if (pcKeyboard != null) pcKeyboard.close();
 		super.onDestroy();
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityDestroy)
 				.thenRun(() -> ActivityDelegate.setContextToDelegate(null));
@@ -172,6 +194,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	}
 
 	public void finish() {
+		leavingPlayer = true;
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityFinish);
 	}
 
@@ -191,6 +214,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 
 	@Override
 	public EditText startInput(TextWatcher w) {
+		if (pcKeyboard == null) pcKeyboard = new PcKeyboard(this);
 		if (editText == null) editText = new CarEditText(this);
 		if (textWatcher != null) editText.removeTextChangedListener(textWatcher);
 		editText.addTextChangedListener(w);
@@ -277,7 +301,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 			}
 		}
 
-		return d.onKeyUp(keyCode, keyEvent, super::onKeyDown);
+		return d.onKeyUp(keyCode, keyEvent, super::onKeyUp);
 	}
 
 	@Override

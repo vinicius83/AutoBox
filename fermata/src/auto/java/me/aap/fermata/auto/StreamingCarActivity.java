@@ -23,6 +23,7 @@ public class StreamingCarActivity extends CarActivity {
 	private LinearLayout content;
 	private ScrollView scroll;
 	private boolean light;
+	private boolean firstLaunch;
 
 	@Override
 	public void onCreate(Bundle state) {
@@ -46,11 +47,22 @@ public class StreamingCarActivity extends CarActivity {
 			}
 		});
 		setContentView(scroll);
-		if (state == null) {
+		firstLaunch = state == null;
+	}
+
+	private void openInitialScreen() {
+		boolean launchDefault = firstLaunch;
+		firstLaunch = false;
+		Bundle screen = MainCarActivity.lastScreen;
+		if (screen != null) {
+			MainCarActivity.lastScreen = null;
+			startCarActivity(new Intent(this, PlayerCarService.class)
+					.putExtra(MainCarActivity.PLAYER_SCREEN, screen));
+		} else if (launchDefault) {
 			String start = AutoBoxSettings.prefs(this).getString(AutoBoxSettings.START_APP, "menu");
 			for (var shortcut : AutoBoxSettings.enabledShortcuts(this)) {
 				if (shortcut.id().equals(start)) {
-					scroll.post(() -> open(shortcut));
+					open(shortcut);
 					break;
 				}
 			}
@@ -61,6 +73,7 @@ public class StreamingCarActivity extends CarActivity {
 	public void onResume() {
 		super.onResume();
 		if (scroll != null) scroll.post(() -> {
+			openInitialScreen();
 			if (scroll.getWidth() > 0 && scroll.getHeight() > 0)
 				buildTiles(content, scroll.getWidth(), scroll.getHeight());
 		});
@@ -131,9 +144,11 @@ public class StreamingCarActivity extends CarActivity {
 	}
 
 	private void open(Shortcut shortcut) {
-		if (shortcut.player()) {
+		boolean web = AutoBoxSettings.streamingUrl(shortcut.id()) != null;
+		if (web || shortcut.player()) {
 			var intent = new Intent(this, PlayerCarService.class);
-			if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
+			if (web) intent.setAction(MainActivityDelegate.STREAMING_PREFIX + shortcut.id());
+			else if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
 			startCarActivity(intent);
 		} else {
 			MirrorActivity.requestLaunch(shortcut.pkg());

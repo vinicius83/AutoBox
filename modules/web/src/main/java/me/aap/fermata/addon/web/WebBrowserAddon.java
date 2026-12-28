@@ -51,7 +51,8 @@ public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceSt
 			"Mozilla/5.0 (X11; Linux x86_64) " +
 					"AppleWebKit/{WEBKIT_VERSION} (KHTML, like Gecko) " +
 					"Chrome/{CHROME_VERSION} Safari/{WEBKIT_VERSION}");
-	private static final Pref<BooleanSupplier> DESKTOP_VERSION = Pref.b("DESKTOP_VERSION", false);
+	private static final Pref<BooleanSupplier> DESKTOP_VERSION =
+			Pref.b("DESKTOP_VERSION", me.aap.fermata.BuildConfig.AUTO);
 	private static final Pref<BooleanSupplier> WEB_OPEN_ON_START = Pref.b("WEB_OPEN_ON_START", false);
 	private static final Pref<Supplier<String[]>> BOOKMARKS = Pref.sa("BOOKMARKS");
 	private final SharedPreferences prefs;
@@ -258,7 +259,11 @@ public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceSt
 	}
 
 	String getLastUrl() {
-		return getPreferenceStore().getStringPref(LAST_URL);
+		String url = getPreferenceStore().getStringPref(LAST_URL);
+		// Avoid replaying a saved login, logout or expired playback URL on reconnect.
+		if (me.aap.fermata.BuildConfig.AUTO && url.startsWith("https://www.netflix.com/"))
+			return me.aap.fermata.autobox.AutoBoxSettings.streamingUrl("netflix");
+		return url;
 	}
 
 	void setLastUrl(String url) {

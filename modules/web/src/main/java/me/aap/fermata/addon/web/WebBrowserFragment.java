@@ -100,6 +100,8 @@ public class WebBrowserFragment extends MainActivityFragment
 	public void onPause() {
 		super.onPause();
 		if (!BuildConfig.AUTO) return;
+		// Login can finish asynchronously after the last page load.
+		android.webkit.CookieManager.getInstance().flush();
 		FermataWebView v = getWebView();
 		if (v == null) return;
 		FermataChromeClient chrome = v.getWebChromeClient();

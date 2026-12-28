@@ -52,7 +52,65 @@ public class FermataWebClient extends WebViewClientCompat {
 		super.onPageFinished(view, url);
 		((FermataWebView) view).hideKeyboard();
 		v.pageLoaded(url);
+		if ("www.netflix.com".equals(android.net.Uri.parse(url).getHost()) &&
+				url.startsWith("https://")) checkPlaybackSupport(view);
 		f.onSuccess(a -> a.fireBroadcastEvent(FRAGMENT_CONTENT_CHANGED));
+	}
+
+	private void checkPlaybackSupport(WebView view) {
+		view.evaluateJavascript("""
+				(() => {
+				  if (window.__autoBoxProbe) return false;
+				  const video = 'video/mp4; codecs="avc1.42E01E"';
+				  const audio = 'audio/mp4; codecs="mp4a.40.2"';
+				  const result = window.__autoBoxProbe = {
+				    secure: isSecureContext,
+				    h264: !!window.MediaSource?.isTypeSupported(video),
+				    aac: !!window.MediaSource?.isTypeSupported(audio),
+				    eme: !!navigator.requestMediaKeySystemAccess,
+				    phase: 'checking'
+				  };
+				  (async () => {
+				    try {
+				      if (!result.eme) return;
+				      result.phase = 'access';
+				      const access = await navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{
+				        initDataTypes: ['cenc'],
+				        videoCapabilities: [{contentType: video}],
+				        audioCapabilities: [{contentType: audio}]
+				      }]);
+				      result.phase = 'createMediaKeys';
+				      await access.createMediaKeys();
+				      result.phase = 'ready';
+				    } catch (err) {
+				      result.error = err.name;
+				    } finally {
+				      result.done = true;
+				    }
+				  })();
+				  return true;
+				})()
+				""", started -> {
+			if ("true".equals(started)) readPlaybackSupport(view, 10);
+		});
+	}
+
+	private void readPlaybackSupport(WebView view, int attempts) {
+		view.postDelayed(() -> view.evaluateJavascript("""
+				(() => {
+				  const r = window.__autoBoxProbe;
+				  if (!r) return null;
+				  if (!r.done) return false;
+				  return {secure: !!r.secure, h264: !!r.h264, aac: !!r.aac, eme: !!r.eme,
+				    phase: ['checking','access','createMediaKeys','ready'].includes(r.phase) ? r.phase : 'unknown',
+				    error: ['NotSupportedError','SecurityError','NotAllowedError','InvalidStateError'].includes(r.error)
+				      ? r.error : (r.error ? 'other' : 'none')};
+				})()
+				""", result -> {
+			if ("false".equals(result) && attempts > 1) readPlaybackSupport(view, attempts - 1);
+			else if (result != null && !"null".equals(result))
+				android.util.Log.i("AutoBoxProbe", "false".equals(result) ? "timeout" : result);
+		}), 500);
 	}
 
 	@Override
