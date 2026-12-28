@@ -1,6 +1,9 @@
 if (gradle.ext.enableGoogleServices) apply plugin: 'com.google.gms.google-services'
 
 android {
+    if (project.hasProperty('DASHBOARD_PROBE')) {
+        sourceSets.maybeCreate('auto').assets.srcDir 'src/dashboardProbe/assets'
+    }
     defaultConfig {
         def streamingBuild = !project.hasProperty('FERMATA_FULL_BUILD')
         manifestPlaceholders = [
