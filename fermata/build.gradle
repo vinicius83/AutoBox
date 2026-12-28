@@ -10,6 +10,7 @@ android {
                 phoneLauncherCategory: 'android.intent.category.LAUNCHER',
                 autoBoxPanelEnabled: false,
                 dashboardEnabled: streamingBuild && project.hasProperty('DASHBOARD_PROBE'),
+                carDescriptor: '@xml/automotive_app_desc',
                 legacyMirrorServicesEnabled: !streamingBuild,
                 mediaBrowserAction: streamingBuild ? 'io.github.vinicius83.autobox.MEDIA_BROWSER' : 'android.media.browse.MediaBrowserService',
                 mediaSearchAction: streamingBuild ? 'io.github.vinicius83.autobox.MEDIA_SEARCH' : 'android.media.action.MEDIA_PLAY_FROM_SEARCH',
@@ -85,14 +86,13 @@ android {
 
         auto {
             manifestPlaceholders += [phoneLauncherCategory: project.hasProperty('FERMATA_FULL_BUILD') ? 'android.intent.category.LAUNCHER' : 'io.github.vinicius83.autobox.INTERNAL_PLAYER',
-                                     mediaBrowserAction: 'android.media.browse.MediaBrowserService',
-                                     mediaSearchAction: 'android.media.action.MEDIA_PLAY_FROM_SEARCH',
+                                     carDescriptor: project.hasProperty('FERMATA_FULL_BUILD') ? '@xml/automotive_app_desc' : '@xml/autobox_projection',
                                      autoBoxPanelEnabled: !project.hasProperty('FERMATA_FULL_BUILD')]
             dimension "version"
             applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
             resValue "string", "app_name", project.getProperties()
                     .getOrDefault('APP_NAME', project.hasProperty('FERMATA_FULL_BUILD') ? "@string/app_name_auto" : "AutoBox")
-            resValue "string", "media_service_name", project.hasProperty('FERMATA_FULL_BUILD') ? "@string/media_service_name_auto" : "AutoBox Áudio"
+            resValue "string", "media_service_name", project.hasProperty('FERMATA_FULL_BUILD') ? "@string/media_service_name_auto" : "@string/app_name"
             resValue "drawable", "media_service_icon", project.hasProperty('FERMATA_FULL_BUILD') ? "@drawable/media_service" : "@drawable/autobox_launcher"
             buildConfigField "boolean", 'AUTO', 'true'
             buildConfigField "boolean", 'ENABLE_GS', "${gradle.ext.enableGoogleServices}"
