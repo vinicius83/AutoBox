@@ -49,6 +49,7 @@ import me.aap.utils.ui.view.ToolBarView;
 public class WebBrowserFragment extends MainActivityFragment
 		implements OverlayMenu.SelectionHandler, MainActivityListener {
 	private boolean fullScreenOnResume;
+	private String initialUrl;
 
 	@Override
 	public int getFragmentId() {
@@ -74,7 +75,8 @@ public class WebBrowserFragment extends MainActivityFragment
 		FermataWebClient webClient = new FermataWebClient();
 		FermataChromeClient chromeClient = new FermataChromeClient(webView, fullScreenView);
 		webView.init(addon, webClient, chromeClient);
-		webView.loadUrl(addon.getLastUrl());
+		webView.loadUrl(initialUrl != null ? initialUrl : addon.getLastUrl());
+		initialUrl = null;
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);
 	}
 
@@ -152,7 +154,27 @@ public class WebBrowserFragment extends MainActivityFragment
 
 	@Override
 	public void setInput(Object input) {
+		if (getWebView() == null && !(this instanceof YoutubeFragment)) {
+			initialUrl = input.toString();
+			return;
+		}
+		if (BuildConfig.AUTOBOX && BuildConfig.AUTO) leaveService();
 		loadUrl(input.toString());
+	}
+
+	@Override
+	public void onHiddenChanged(boolean hidden) {
+		super.onHiddenChanged(hidden);
+		if (hidden && BuildConfig.AUTOBOX && BuildConfig.AUTO) leaveService();
+	}
+
+	private void leaveService() {
+		fullScreenOnResume = false;
+		FermataWebView web = getWebView();
+		if (web == null) return;
+		FermataChromeClient chrome = web.getWebChromeClient();
+		if (chrome != null && chrome.isFullScreen()) chrome.exitFullScreen();
+		web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(v => v.pause())", null);
 	}
 
 	public void loadUrl(String url) {
@@ -213,6 +235,7 @@ public class WebBrowserFragment extends MainActivityFragment
 
 	@Override
 	public ToolBarView.Mediator getToolBarMediator() {
+		if (BuildConfig.AUTOBOX && BuildConfig.AUTO) return ToolBarView.Mediator.Invisible.instance;
 		return WebToolBarMediator.getInstance();
 	}
 

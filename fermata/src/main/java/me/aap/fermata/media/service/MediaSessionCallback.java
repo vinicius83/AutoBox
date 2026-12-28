@@ -670,6 +670,13 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		onStop(true);
 	}
 
+	public void stopForServiceSwitch() {
+		playerTask.cancel();
+		// A pending position lookup must not stop the next service after it has started.
+		onStop(false);
+		setMetadata(null);
+	}
+
 	private FutureSupplier<?> onStop(boolean setPosition) {
 		MediaEngine eng = getEngine();
 

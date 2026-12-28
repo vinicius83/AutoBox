@@ -294,7 +294,10 @@ public class MainActivityDelegate extends ActivityDelegate
 				return completed(false);
 			setActiveNavItemId(R.id.web_browser_fragment);
 			showFragment(R.id.web_browser_fragment, url);
-			android.util.Log.i("AutoBoxNav", "Browser active=" + (getActiveFragmentId() == R.id.web_browser_fragment));
+			if (me.aap.fermata.BuildConfig.DASHBOARD_PROBE) post(() ->
+					android.util.Log.i("AutoBoxNav", "Browser active=" + (getActiveFragmentId() == R.id.web_browser_fragment)
+							+ " player=" + (getMediaSessionCallback().getEngine() != null)
+							+ " controls=" + getControlPanel().isShown() + " toolbar=" + getToolBar().isShown()));
 			return completed(true);
 		}
 		if (INTENT_ACTION_YOUTUBE.equals(intent.getAction()) &&
@@ -727,6 +730,15 @@ public class MainActivityDelegate extends ActivityDelegate
 	@Nullable
 	@Override
 	public ActivityFragment showFragment(int id, Object input) {
+		if (AUTOBOX && getAppActivity().isCarActivity() &&
+				(id == R.id.web_browser_fragment ||
+						(id == R.id.youtube_fragment && getActiveFragmentId() == R.id.web_browser_fragment))) {
+			if (id != getActiveFragmentId() || input != null) {
+				getMediaSessionCallback().stopForServiceSwitch();
+				setVideoMode(false, null);
+				getControlPanel().setVisibility(GONE);
+			}
+		}
 		BodyLayout b = getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
 		return super.showFragment(id, input);

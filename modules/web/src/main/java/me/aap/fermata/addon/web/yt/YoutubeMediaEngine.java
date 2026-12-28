@@ -74,6 +74,14 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 	}
 
 	void playing(String url) {
+		// Ignore late playback events from a YouTube page hidden by another service.
+		if (BuildConfig.AUTOBOX && BuildConfig.AUTO) {
+			var activity = MainActivityDelegate.getActivityDelegate(web.getContext()).peek();
+			if (activity == null || activity.getActiveFragmentId() == me.aap.fermata.R.id.web_browser_fragment) {
+				web.pause();
+				return;
+			}
+		}
 		// A video reopened paused while something else is playing (e.g. music in Fermata): leave that
 		// playback alone and only pause the video, which then plays when it's started from the page
 		if (web.isReopeningPaused() && cb.isPlaying() && (cb.getEngine() != this)) {
