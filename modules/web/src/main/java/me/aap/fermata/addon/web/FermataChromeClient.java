@@ -10,6 +10,8 @@ import static me.aap.utils.ui.activity.ActivityListener.FRAGMENT_CONTENT_CHANGED
 
 import android.Manifest;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,6 +54,15 @@ public class FermataChromeClient extends WebChromeClient {
 	public FermataChromeClient(FermataWebView web, ViewGroup fullScreenView) {
 		this.web = web;
 		this.fullScreenView = fullScreenView;
+	}
+
+	@Override
+	public Bitmap getDefaultVideoPoster() {
+		if (!web.isCar()) return super.getDefaultVideoPoster();
+		// Avoid stretching WebView's default artwork before the first video frame.
+		Bitmap poster = Bitmap.createBitmap(16, 9, Bitmap.Config.RGB_565);
+		poster.eraseColor(Color.BLACK);
+		return poster;
 	}
 
 	public FermataWebView getWebView() {
