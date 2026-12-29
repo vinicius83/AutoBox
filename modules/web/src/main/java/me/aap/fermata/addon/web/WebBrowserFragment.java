@@ -50,6 +50,13 @@ public class WebBrowserFragment extends MainActivityFragment
 		implements OverlayMenu.SelectionHandler, MainActivityListener {
 	private boolean fullScreenOnResume;
 	private String initialUrl;
+	private boolean closing;
+
+	@Override
+	public void onPlayerExit() {
+		closing = true;
+		leaveService();
+	}
 
 	@Override
 	public int getFragmentId() {
@@ -82,8 +89,15 @@ public class WebBrowserFragment extends MainActivityFragment
 
 	@Override
 	public void onDestroyView() {
+		FermataWebView web = closing ? getWebView() : null;
 		MainActivityDelegate.getActivityDelegate(requireContext()).onSuccess(this::unregisterListeners);
 		super.onDestroyView();
+		if (web != null) {
+			web.stopLoading();
+			web.removeJavascriptInterface(FermataJsInterface.NAME);
+			if (web.getParent() instanceof ViewGroup p) p.removeView(web);
+			web.destroy();
+		}
 	}
 
 	@Override

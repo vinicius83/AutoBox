@@ -142,7 +142,8 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 
 	private static boolean isShortcut(Intent intent) {
 		String action = intent == null ? null : intent.getAction();
-		return MainActivityDelegate.INTENT_ACTION_YOUTUBE.equals(action) ||
+		return MainActivityDelegate.INTENT_ACTION_PLAYER.equals(action) ||
+				MainActivityDelegate.INTENT_ACTION_YOUTUBE.equals(action) ||
 				(action != null && action.startsWith(MainActivityDelegate.STREAMING_PREFIX));
 	}
 
@@ -170,6 +171,19 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 		leavingPlayer = false;
 		applyLaunch();
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityResume);
+	}
+
+	@Override
+	public boolean returnToAutoBoxMenu() {
+		var d = delegate.peek();
+		if (d == null || leavingPlayer) return true;
+		leavingPlayer = true;
+		lastScreen = null;
+		pendingLaunch = nextLaunch = null;
+		if (isInputActive()) stopInput();
+		d.closeAutoBoxPlayer();
+		StreamingCarActivity.showMenu(this);
+		return true;
 	}
 
 	@Override

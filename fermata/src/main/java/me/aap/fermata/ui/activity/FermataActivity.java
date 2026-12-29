@@ -15,6 +15,10 @@ public interface FermataActivity extends AppActivity {
 
 	boolean isCarActivity();
 
+	default boolean returnToAutoBoxMenu() {
+		return false;
+	}
+
 	void setRequestedOrientation(int requestedOrientation);
 
 	@Nullable

@@ -24,6 +24,12 @@ public class StreamingCarActivity extends CarActivity {
 	private ScrollView scroll;
 	private boolean light;
 	private boolean firstLaunch;
+	private static boolean menuRequested;
+
+	static void showMenu(CarActivity player) {
+		menuRequested = true;
+		player.startCarActivity(new Intent(player, CarService.class));
+	}
 
 	@Override
 	public void onCreate(Bundle state) {
@@ -53,6 +59,11 @@ public class StreamingCarActivity extends CarActivity {
 	private void openInitialScreen() {
 		boolean launchDefault = firstLaunch;
 		firstLaunch = false;
+		if (menuRequested) {
+			menuRequested = false;
+			MainCarActivity.lastScreen = null;
+			return;
+		}
 		Bundle screen = MainCarActivity.lastScreen;
 		if (screen != null) {
 			MainCarActivity.lastScreen = null;
@@ -152,6 +163,7 @@ public class StreamingCarActivity extends CarActivity {
 			var intent = new Intent(this, PlayerCarService.class);
 			if (web) intent.setAction(MainActivityDelegate.STREAMING_PREFIX + shortcut.id());
 			else if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
+			else intent.setAction(MainActivityDelegate.INTENT_ACTION_PLAYER);
 			MainCarActivity.launchPlayer(this, intent);
 		} else {
 			MirrorActivity.requestLaunch(shortcut.pkg());

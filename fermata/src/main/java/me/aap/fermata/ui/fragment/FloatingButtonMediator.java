@@ -25,10 +25,14 @@ import me.aap.utils.ui.view.ToolBarView;
 public class FloatingButtonMediator implements BackMenu {
 	public static final FloatingButtonMediator instance = new FloatingButtonMediator();
 
+	private static boolean isAutoBox(MainActivityDelegate a) {
+		return me.aap.fermata.BuildConfig.AUTOBOX && a.getAppActivity().isCarActivity();
+	}
+
 	@Override
 	public int getIcon(FloatingButton fb) {
 		MainActivityDelegate a = MainActivityDelegate.get(fb.getContext());
-		if (a.isVideoMode() || !a.isRootPage()) return getBackIcon();
+		if (isAutoBox(a) || a.isVideoMode() || !a.isRootPage()) return getBackIcon();
 		if (isAddFolderEnabled(a.getActiveFragment())) return R.drawable.add_folder;
 		return getMenuIcon();
 	}
@@ -36,6 +40,7 @@ public class FloatingButtonMediator implements BackMenu {
 	@Override
 	public void onClick(View v) {
 		MainActivityDelegate a = MainActivityDelegate.get(v.getContext());
+		if (isAutoBox(a) && a.getAppActivity().returnToAutoBoxMenu()) return;
 
 		if (a.isVideoMode() || !a.isRootPage()) {
 			a.onBackPressed();

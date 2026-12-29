@@ -346,6 +346,13 @@ public abstract class ActivityDelegate implements EventBroadcaster<ActivityListe
 		return activeFragmentId;
 	}
 
+	protected void clearActiveFragment() {
+		var fragment = getActiveFragment();
+		if (fragment != null) getSupportFragmentManager().beginTransaction().remove(fragment).commitNow();
+		activeFragmentId = ID_NULL;
+		setActiveNavItemId(ID_NULL);
+	}
+
 	@Nullable
 	public ActivityFragment getActiveFragment() {
 		int id = getActiveFragmentId();

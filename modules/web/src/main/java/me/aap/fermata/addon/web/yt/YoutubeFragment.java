@@ -113,6 +113,17 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	}
 
 	@Override
+	public void onPlayerExit() {
+		DashboardVideo.withdraw(this);
+		playOnResume = false;
+		if (getAddon() instanceof YoutubeAddon addon) {
+			addon.clearLastVideo(getUrl());
+			addon.getPreferenceStore().removePref(RESUME_POS);
+		}
+		super.onPlayerExit();
+	}
+
+	@Override
 	public void onDestroyView() {
 		DashboardVideo.withdraw(this);
 		unregisterListeners(MainActivityDelegate.get(requireContext()));

@@ -17,6 +17,8 @@ import me.aap.utils.ui.view.FloatingButton;
  * @author Andrey Pavlenko
  */
 public abstract class MainActivityFragment extends ActivityFragment {
+	public void onPlayerExit() {
+	}
 
 	@Override
 	public void onAttach(@NonNull Context context) {

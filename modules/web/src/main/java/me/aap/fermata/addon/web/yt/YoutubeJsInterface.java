@@ -35,6 +35,7 @@ public class YoutubeJsInterface extends FermataJsInterface {
 	}
 
 	protected void handleEvent(int event, String data) {
+		if (getWebView().getParent() == null) return;
 		switch (event) {
 			case JS_VIDEO_FOUND:
 				Log.d("Video found");
