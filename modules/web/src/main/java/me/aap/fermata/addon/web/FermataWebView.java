@@ -62,6 +62,7 @@ public class FermataWebView extends WebView
 	private FermataChromeClient chrome;
 	private boolean keyNavigation;
 	private int inputSession;
+	private String disneyDigits;
 	private boolean positioningInput;
 	private float originalTranslationY;
 	private final Runnable checkKeyboard = this::checkKeyboardVisibility;
@@ -357,28 +358,23 @@ public class FermataWebView extends WebView
 				  const editable = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement;
 				  if (!editable && !field?.isContentEditable) return;
 				  window.__autoBoxField = field;
-				  window.__autoBoxDigits = null;
 				  if (field instanceof HTMLInputElement &&
 				      /(^|[.])(disneyplus|mydisney|disney)[.]com$/.test(location.hostname)) {
-				    const candidates = root => [...root.querySelectorAll('input')].filter(box =>
+				    // Reopen a split code at the end of the existing digits.
+				    for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+				      const boxes = [...parent.querySelectorAll("input")].filter(box =>
 				        box.getClientRects().length && !box.disabled && !box.readOnly &&
-				        ['text','tel','number','password'].includes(box.type));
-				    const findBoxes = anchor => {
-				      for (let parent = anchor?.parentElement; parent; parent = parent.parentElement) {
-				        const boxes = candidates(parent);
-				        if (boxes.length >= 4) return boxes;
+				        ["text","tel","number","password"].includes(box.type));
+				      if (boxes.length < 4) continue;
+				      if (boxes.length <= 8 && boxes.includes(field) &&
+				          (boxes.length === 6 || boxes.every(box => box.maxLength === 1)) &&
+				          boxes.every(box => /^[0-9]?$/.test(box.value))) {
+				        const buffer = boxes.map(box => box.value).join("");
+				        boxes[Math.min(buffer.length, boxes.length - 1)].focus();
+				        %s(%d, buffer);
+				        return;
 				      }
-				      return [];
-				    };
-				    const boxes = findBoxes(field);
-				    if (boxes.length >= 4 && boxes.length <= 8 && boxes.includes(field) &&
-				        (boxes.length === 6 || boxes.every(box => box.maxLength === 1)) &&
-				        boxes.every(box => /^[0-9]?$/.test(box.value))) {
-				      // The car keyboard edits a single buffer, even when a middle box was tapped.
-				      const buffer = boxes.map(box => box.value).join('');
-				      window.__autoBoxDigits = {findBoxes, boxes, previous: buffer};
-				      %s(%d, buffer);
-				      return;
+				      break;
 				    }
 				  }
 				  %s(%d, editable ? field.value : field.innerText);
@@ -391,42 +387,6 @@ public class FermataWebView extends WebView
 
 		evaluateJavascript(String.format("""
 				((value) => {
-				  const group = window.__autoBoxDigits;
-				  if (group) {
-				    const count = group.boxes.length;
-				    const digits = value.replace(/[^0-9]/g, '').slice(0, count);
-				    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-				    const current = () => {
-				      if (group.boxes.some(box => !box.isConnected)) {
-				        const boxes = group.findBoxes(document.activeElement);
-				        if (boxes.length !== count) return [];
-				        group.boxes = boxes;
-				      }
-				      return group.boxes;
-				    };
-				    // Clear the suffix backwards before inserting, so delete never retypes a prefix.
-				    const write = (i, digit) => {
-				      const box = current()[i];
-				      if (!box || box.value === digit) return;
-				      box.focus();
-				      setter.call(box, digit);
-				      box.dispatchEvent(new InputEvent('input', {
-				        bubbles: true, composed: true, data: digit || null,
-				        inputType: digit ? 'insertText' : 'deleteContentBackward'
-				      }));
-				    };
-				    for (let i = count - 1; i >= digits.length; i--) write(i, '');
-				    for (let i = 0; i < digits.length; i++) {
-				      if (digits[i] !== group.previous[i]) write(i, digits[i]);
-				    }
-				    group.previous = digits;
-				    const next = current()[Math.min(digits.length, count - 1)];
-				    if (next) {
-				      window.__autoBoxField = next;
-				      if (digits.length < count) next.focus();
-				    }
-				    return;
-				  }
 				  const field = window.__autoBoxField || document.activeElement;
 				  if (!field?.isConnected) return;
 				  if (field.isContentEditable) {
@@ -464,12 +424,40 @@ public class FermataWebView extends WebView
 				}""");
 	}
 
+	// Disney advances focus itself. Send only the changed keys to Chromium, including
+	// Backspace, instead of assigning the growing keyboard buffer to a moving input.
+	private void sendDisneyKeys(String next) {
+		String previous = disneyDigits;
+		disneyDigits = next;
+		int common = 0;
+		while (common < previous.length() && common < next.length() &&
+				previous.charAt(common) == next.charAt(common)) common++;
+		for (int i = common; i < previous.length(); i++) sendWebKey(KeyEvent.KEYCODE_DEL);
+		for (int i = common; i < next.length(); i++) {
+			sendWebKey(KeyEvent.KEYCODE_0 + (next.charAt(i) - '0'));
+		}
+	}
+
+	private void sendWebKey(int key) {
+		long now = android.os.SystemClock.uptimeMillis();
+		KeyEvent down = new KeyEvent(now, now, KeyEvent.ACTION_DOWN, key, 0);
+		super.dispatchKeyEvent(down);
+		super.dispatchKeyEvent(KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
+	}
+
 	public void showKeyboard(String text) {
 		if (!BuildConfig.AUTO) return;
 
 		getActivity().onSuccess(a -> {
 			EditText et = a.getAppActivity().startInput(this);
 			if (et == null) return;
+
+			resetInputPosition();
+			String url = getUrl();
+			String host = url == null ? null : android.net.Uri.parse(url).getHost();
+			disneyDigits = isCar() && host != null &&
+					host.matches("(.+[.])?(disneyplus|mydisney|disney)[.]com") &&
+					text != null && text.matches("[0-9]{0,8}") ? text : null;
 
 			if (text != null) {
 				et.removeTextChangedListener(this);
@@ -480,7 +468,6 @@ public class FermataWebView extends WebView
 
 			et.setOnEditorActionListener(this);
 			if (isCar()) {
-				resetInputPosition();
 				originalTranslationY = getTranslationY();
 				positioningInput = true;
 				positionInput();
@@ -528,6 +515,7 @@ public class FermataWebView extends WebView
 
 	private void resetInputPosition() {
 		if (!positioningInput) return;
+		disneyDigits = null;
 		positioningInput = false;
 		inputSession++;
 		removeCallbacks(checkKeyboard);
@@ -547,6 +535,7 @@ public class FermataWebView extends WebView
 	}
 
 	public void hideKeyboard() {
+		disneyDigits = null;
 		if (!BuildConfig.AUTO) return;
 		resetInputPosition();
 		getActivity().onSuccess(a -> a.getAppActivity().stopInput());
@@ -561,7 +550,13 @@ public class FermataWebView extends WebView
 
 	@Override
 	public void afterTextChanged(Editable s) {
-		if (BuildConfig.AUTO) setTextInput(s);
+		if (!BuildConfig.AUTO) return;
+		if (disneyDigits != null && s.toString().matches("[0-9]{0,8}")) {
+			sendDisneyKeys(s.toString());
+			return;
+		}
+		disneyDigits = null;
+		setTextInput(s);
 	}
 
 	@Override
