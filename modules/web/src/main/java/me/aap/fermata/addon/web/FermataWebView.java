@@ -360,24 +360,25 @@ public class FermataWebView extends WebView
 				  window.__autoBoxDigits = null;
 				  if (field instanceof HTMLInputElement &&
 				      /(^|[.])(disneyplus|mydisney|disney)[.]com$/.test(location.hostname)) {
-				    for (let parent = field.parentElement; parent; parent = parent.parentElement) {
-				      const getBoxes = () => [...parent.querySelectorAll('input')].filter(box =>
+				    const candidates = root => [...root.querySelectorAll('input')].filter(box =>
 				        box.getClientRects().length && !box.disabled && !box.readOnly &&
 				        ['text','tel','number','password'].includes(box.type));
-				      const boxes = getBoxes();
-				      if (boxes.length < 4) continue;
-				      if (boxes.length <= 8 && boxes.includes(field) &&
-				          (boxes.length === 6 || boxes.every(box => box.maxLength === 1)) &&
-				          boxes.every(box => /^[0-9]?$/.test(box.value))) {
-				        const index = boxes.indexOf(field);
-				        let start = index;
-				        while (start > 0 && boxes[start - 1].value) start--;
-				        const prefix = boxes.slice(start, index + 1).map(box => box.value).join('');
-				        window.__autoBoxDigits = {getBoxes, start, count: boxes.length, previous: prefix};
-				        %s(%d, prefix);
-				        return;
+				    const findBoxes = anchor => {
+				      for (let parent = anchor?.parentElement; parent; parent = parent.parentElement) {
+				        const boxes = candidates(parent);
+				        if (boxes.length >= 4) return boxes;
 				      }
-				      break;
+				      return [];
+				    };
+				    const boxes = findBoxes(field);
+				    if (boxes.length >= 4 && boxes.length <= 8 && boxes.includes(field) &&
+				        (boxes.length === 6 || boxes.every(box => box.maxLength === 1)) &&
+				        boxes.every(box => /^[0-9]?$/.test(box.value))) {
+				      // The car keyboard edits a single buffer, even when a middle box was tapped.
+				      const buffer = boxes.map(box => box.value).join('');
+				      window.__autoBoxDigits = {findBoxes, boxes, previous: buffer};
+				      %s(%d, buffer);
+				      return;
 				    }
 				  }
 				  %s(%d, editable ? field.value : field.innerText);
@@ -392,29 +393,38 @@ public class FermataWebView extends WebView
 				((value) => {
 				  const group = window.__autoBoxDigits;
 				  if (group) {
-				    const {getBoxes, start, count, previous} = group;
-				    const digits = value.replace(/[^0-9]/g, '').slice(0, count - start);
-				    if (digits === previous) return;
+				    const count = group.boxes.length;
+				    const digits = value.replace(/[^0-9]/g, '').slice(0, count);
 				    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-				    // Compare keyboard buffers: the site can mask or replace a box after input.
-				    for (let i = 0; i < Math.max(previous.length, digits.length); i++) {
-				      if (previous[i] === digits[i]) continue;
-				      const boxes = getBoxes();
-				      if (boxes.length !== count) return;
-				      const box = boxes[start + i];
-				      const digit = digits[i] || '';
-				      if (box.value === digit) continue;
+				    const current = () => {
+				      if (group.boxes.some(box => !box.isConnected)) {
+				        const boxes = group.findBoxes(document.activeElement);
+				        if (boxes.length !== count) return [];
+				        group.boxes = boxes;
+				      }
+				      return group.boxes;
+				    };
+				    // Clear the suffix backwards before inserting, so delete never retypes a prefix.
+				    const write = (i, digit) => {
+				      const box = current()[i];
+				      if (!box || box.value === digit) return;
 				      box.focus();
 				      setter.call(box, digit);
 				      box.dispatchEvent(new InputEvent('input', {
 				        bubbles: true, composed: true, data: digit || null,
 				        inputType: digit ? 'insertText' : 'deleteContentBackward'
 				      }));
+				    };
+				    for (let i = count - 1; i >= digits.length; i--) write(i, '');
+				    for (let i = 0; i < digits.length; i++) {
+				      if (digits[i] !== group.previous[i]) write(i, digits[i]);
 				    }
 				    group.previous = digits;
-				    const boxes = getBoxes();
-				    if (boxes.length === count && start + digits.length < count)
-				      boxes[start + digits.length].focus();
+				    const next = current()[Math.min(digits.length, count - 1)];
+				    if (next) {
+				      window.__autoBoxField = next;
+				      if (digits.length < count) next.focus();
+				    }
 				    return;
 				  }
 				  const field = window.__autoBoxField || document.activeElement;
@@ -462,8 +472,10 @@ public class FermataWebView extends WebView
 			if (et == null) return;
 
 			if (text != null) {
+				et.removeTextChangedListener(this);
 				et.setText(text);
 				et.setSelection(et.getText().length());
+				et.addTextChangedListener(this);
 			}
 
 			et.setOnEditorActionListener(this);
