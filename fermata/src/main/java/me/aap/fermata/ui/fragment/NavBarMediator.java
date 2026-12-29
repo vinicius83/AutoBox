@@ -39,7 +39,6 @@ import me.aap.fermata.ui.view.BodyLayout;
 import me.aap.fermata.ui.view.ControlPanelView;
 import me.aap.fermata.ui.view.MediaItemListView;
 import me.aap.fermata.util.Utils;
-import me.aap.utils.collection.CollectionUtils;
 import me.aap.utils.function.Supplier;
 import me.aap.utils.holder.IntHolder;
 import me.aap.utils.log.Log;
@@ -80,20 +79,6 @@ public class NavBarMediator extends PrefNavBarMediator
 
 		for (String name : names) {
 			switch (name) {
-				case "folders":
-					items.add(
-							create(ctx, R.id.folders_fragment, me.aap.utils.R.drawable.folder, R.string.folders,
-									items.size() < max));
-					continue;
-				case "favorites":
-					items.add(
-							create(ctx, R.id.favorites_fragment, R.drawable.favorite_filled, R.string.favorites,
-									items.size() < max));
-					continue;
-				case "playlists":
-					items.add(create(ctx, R.id.playlists_fragment, R.drawable.playlist, R.string.playlists,
-							items.size() < max));
-					continue;
 				case "menu":
 					items.add(create(ctx, R.id.menu, me.aap.utils.R.drawable.menu, R.string.menu,
 							items.size() < max));
@@ -318,12 +303,11 @@ public class NavBarMediator extends PrefNavBarMediator
 
 	private Collection<String> getLayout(NavBarView nb) {
 		AddonManager amgr = FermataApplication.get().getAddonManager();
-		Set<String> names = newLinkedHashSet(BuildConfig.ADDONS.length + 4);
+		Set<String> names = newLinkedHashSet(BuildConfig.ADDONS.length + 1);
 		String[] pref = getPreferenceStore(nb).getStringArrayPref(getPref(nb));
-		CollectionUtils.addAll(names, pref);
-		names.add("folders");
-		names.add("favorites");
-		names.add("playlists");
+		if (pref != null) for (String name : pref) {
+			if ("menu".equals(name) || amgr.getAddon(name) instanceof FermataFragmentAddon) names.add(name);
+		}
 		for (AddonInfo ai : BuildConfig.ADDONS) {
 			FermataAddon a = amgr.getAddon(ai.className);
 			if (a instanceof FermataFragmentAddon) names.add(ai.className);
@@ -333,10 +317,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	}
 
 	private static String idToName(@IdRes int id) {
-		if (id == R.id.folders_fragment) return "folders";
-		else if (id == R.id.favorites_fragment) return "favorites";
-		else if (id == R.id.playlists_fragment) return "playlists";
-		else if (id == R.id.menu) return "menu";
+		if (id == R.id.menu) return "menu";
 
 		AddonManager amgr = getAddonManager();
 		for (AddonInfo ai : BuildConfig.ADDONS) {

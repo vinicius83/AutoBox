@@ -10,14 +10,11 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
-import me.aap.fermata.R;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.view.MediaItemListView;
-import me.aap.utils.ui.fragment.ActivityFragment;
 import me.aap.utils.ui.view.FloatingButton;
 import me.aap.utils.ui.view.FloatingButton.Mediator.BackMenu;
 import me.aap.utils.ui.view.NavBarView;
-import me.aap.utils.ui.view.ToolBarView;
 
 /**
  * @author Andrey Pavlenko
@@ -33,7 +30,6 @@ public class FloatingButtonMediator implements BackMenu {
 	public int getIcon(FloatingButton fb) {
 		MainActivityDelegate a = MainActivityDelegate.get(fb.getContext());
 		if (isAutoBox(a) || a.isVideoMode() || !a.isRootPage()) return getBackIcon();
-		if (isAddFolderEnabled(a.getActiveFragment())) return R.drawable.add_folder;
 		return getMenuIcon();
 	}
 
@@ -45,9 +41,7 @@ public class FloatingButtonMediator implements BackMenu {
 		if (a.isVideoMode() || !a.isRootPage()) {
 			a.onBackPressed();
 		} else {
-			ActivityFragment f = a.getActiveFragment();
-			if (isAddFolderEnabled(f)) ((FoldersFragment) f).addFolder();
-			else showMenu((FloatingButton) v);
+			showMenu((FloatingButton) v);
 		}
 	}
 
@@ -58,9 +52,7 @@ public class FloatingButtonMediator implements BackMenu {
 			a.startVoiceAssistant();
 			return true;
 		}
-		ActivityFragment f = a.getActiveFragment();
-		if (isAddFolderEnabled(f)) ((FoldersFragment) f).addFolderPicker();
-		else showMenu((FloatingButton) v);
+		showMenu((FloatingButton) v);
 		return true;
 	}
 
@@ -82,9 +74,5 @@ public class FloatingButtonMediator implements BackMenu {
 		}
 
 		return null;
-	}
-
-	private boolean isAddFolderEnabled(ActivityFragment f) {
-		return ((f instanceof FoldersFragment) && f.isRootPage());
 	}
 }

@@ -201,8 +201,6 @@
     <string name="current_folder">Thư mục hiện tại</string>
 
     <string name="folders">Thư mục</string>
-    <string name="favorites">Yêu thích</string>
-    <string name="playlists">Danh sách phát</string>
     <string name="search">Tìm kiếm</string>
     <string name="filter">Lọc</string>
     <string name="settings">Cài đặt</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Trộn bài</string>
     <string name="shuffle_disable">Không trộn bài</string>
     <string name="programme_guide">Hướng dẫn sử dụng</string>
-    <string name="favorites_add">Thêm vào yêu thích</string>
-    <string name="favorites_remove">Xóa khỏi yêu thích</string>
     <string name="mark_watched">Đánh dấu đã xem</string>
     <string name="mark_unwatched">Bỏ đánh dấu đã xem</string>
     <string name="preferred_media_engine">Mã nguồn media yêu thích</string>
     <string name="by_default">Mặc định</string>
 
-    <string name="playlist_add">Thêm vào danh sách phát</string>
-    <string name="playlist_remove_item">Xóa khỏi danh sách phát</string>
-    <string name="playlist_create">Tạo danh sách phát</string>
-    <string name="playlist_remove">Xóa danh sách phát</string>
-    <string name="playlist_name">Tên danh sách phát</string>
 
     <string name="bookmarks">Dấu trang</string>
     <string name="create_bookmark">Tạo dấu trang</string>
@@ -373,8 +364,6 @@
     <string name="err_failed_to_play">Lỗi phát nhạc %s</string>
     <string name="err_failed_to_play_cause">Không phát được %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Không hỗ trợ loại nguồn: %s</string>
-    <string name="err_playlist_exists">Danh sách phát đã tồn tại: %1$s</string>
-    <string name="err_invalid_playlist_name">Tên danh sách phát không hợp lệ: %1$s</string>
     <string name="err_failed_add_folder">Không thêm được thư mục: %1$s</string>
     <string name="err_failed_open_url">Không mở được URL: %1$s</string>
     <string name="err_failed_install_module">Không cài đặt được mô-đun: %1$s</string>

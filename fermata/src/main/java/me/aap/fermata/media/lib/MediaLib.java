@@ -74,12 +74,6 @@ public interface MediaLib {
 	Folders getFolders();
 
 	@NonNull
-	Favorites getFavorites();
-
-	@NonNull
-	Playlists getPlaylists();
-
-	@NonNull
 	FermataVfsManager getVfsManager();
 
 	@NonNull
@@ -378,10 +372,6 @@ public interface MediaLib {
 
 		default long getOffset() {
 			return 0;
-		}
-
-		default boolean isFavoriteItem() {
-			return getLib().getFavorites().isFavoriteItem(this);
 		}
 
 		default boolean isRepeatItemEnabled() {
@@ -703,73 +693,5 @@ public interface MediaLib {
 
 		@SuppressWarnings("UnusedReturnValue")
 		FutureSupplier<Void> moveItem(int fromPosition, int toPosition);
-	}
-
-	interface Favorites extends BrowsableItem {
-
-		boolean isFavoriteItem(PlayableItem i);
-
-		boolean isFavoriteItemId(String id);
-
-		FutureSupplier<Void> addItem(PlayableItem i);
-
-		@SuppressWarnings("UnusedReturnValue")
-		FutureSupplier<Void> addItems(List<PlayableItem> items);
-
-		FutureSupplier<Void> removeItem(int idx);
-
-		FutureSupplier<Void> removeItem(PlayableItem i);
-
-		@SuppressWarnings("UnusedReturnValue")
-		FutureSupplier<Void> removeItems(List<PlayableItem> items);
-
-		@SuppressWarnings("UnusedReturnValue")
-		FutureSupplier<Void> moveItem(int fromPosition, int toPosition);
-
-		@Override
-		default int getIcon() {
-			return R.drawable.favorite_filled;
-		}
-	}
-
-	interface Playlists extends BrowsableItem {
-
-		boolean isPlaylistsItemId(String id);
-
-		FutureSupplier<Playlist> addItem(CharSequence name);
-
-		FutureSupplier<Void> removeItem(int idx);
-
-		@SuppressWarnings("UnusedReturnValue")
-		FutureSupplier<Void> removeItems(List<Playlist> items);
-
-		@SuppressWarnings("UnusedReturnValue")
-		FutureSupplier<Void> moveItem(int fromPosition, int toPosition);
-
-		@Override
-		default int getIcon() {
-			return R.drawable.playlist;
-		}
-	}
-
-	interface Playlist extends BrowsableItem {
-
-		@NonNull
-		@Override
-		Playlists getParent();
-
-		FutureSupplier<Void> addItems(List<PlayableItem> items);
-
-		FutureSupplier<Void> removeItem(int idx);
-
-		FutureSupplier<Void> removeItems(List<PlayableItem> items);
-
-		@SuppressWarnings("UnusedReturnValue")
-		FutureSupplier<Void> moveItem(int fromPosition, int toPosition);
-
-		@Override
-		default int getIcon() {
-			return R.drawable.playlist;
-		}
 	}
 }

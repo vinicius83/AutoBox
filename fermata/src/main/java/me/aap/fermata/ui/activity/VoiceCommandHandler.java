@@ -28,9 +28,7 @@ import me.aap.fermata.addon.AddonManager;
 import me.aap.fermata.media.engine.MediaEngine;
 import me.aap.fermata.media.engine.MediaEngineManager;
 import me.aap.fermata.media.service.MediaSessionCallback;
-import me.aap.fermata.ui.fragment.FavoritesFragment;
 import me.aap.fermata.ui.fragment.MainActivityFragment;
-import me.aap.fermata.ui.fragment.MediaLibFragment;
 import me.aap.utils.log.Log;
 import me.aap.utils.text.PatternCompat;
 import me.aap.utils.text.SharedTextBuilder;
@@ -51,14 +49,10 @@ class VoiceCommandHandler {
 	private Pattern aPause;
 	private Pattern aStop;
 	private Pattern aPlay;
-	private Pattern aPlayFavorites;
 	private Pattern aSubOn;
 	private Pattern aSubOff;
 	private Pattern aSubChange;
 	private Pattern aAudioChange;
-	private Pattern lFolders;
-	private Pattern lFavorites;
-	private Pattern lPlaylists;
 	private Pattern lTV;
 	private Pattern lYoutube;
 	private Pattern lBrowser;
@@ -89,14 +83,10 @@ class VoiceCommandHandler {
 		aPause = compile(res, R.string.vcmd_action_pause);
 		aStop = compile(res, R.string.vcmd_action_stop);
 		aPlay = compile(res, R.string.vcmd_action_play);
-		aPlayFavorites = compile(res, R.string.vcmd_action_play_favorites);
 		aSubOn = compile(res, R.string.vcmd_action_sub_on);
 		aSubOff = compile(res, R.string.vcmd_action_sub_off);
 		aSubChange = compile(res, R.string.vcmd_action_sub_change);
 		aAudioChange = compile(res, R.string.vcmd_action_audio_change);
-		lFolders = compile(res, R.string.vcmd_location_folders);
-		lFavorites = compile(res, R.string.vcmd_location_favorites);
-		lPlaylists = compile(res, R.string.vcmd_location_playlists);
 		lTV = compile(res, R.string.vcmd_location_tv);
 		lYoutube = compile(res, R.string.vcmd_location_youtube);
 		lBrowser = compile(res, R.string.vcmd_location_browser);
@@ -141,11 +131,6 @@ class VoiceCommandHandler {
 		}
 		if (aStop.matcher(cmd).matches()) {
 			activity.getMediaSessionCallback().onStop();
-			return true;
-		}
-		if (aPlayFavorites.matcher(cmd).matches()) {
-			activity.showFragment(R.id.favorites_fragment);
-			playFavorites(0);
 			return true;
 		}
 		if (cCurTrack.matcher(cmd).matches()) {
@@ -218,17 +203,11 @@ class VoiceCommandHandler {
 			}
 
 			int fid = ID_NULL;
-			if (matches(lFolders, location)) fid = R.id.folders_fragment;
-			else if (matches(lFavorites, location)) fid = R.id.favorites_fragment;
-			else if (matches(lPlaylists, location)) fid = R.id.playlists_fragment;
-
-			if (fid == ID_NULL) {
-				if (amgr.hasAddon(R.id.tv_fragment) && matches(lTV, location)) fid = R.id.tv_fragment;
-				else if (amgr.hasAddon(R.id.youtube_fragment) && matches(lYoutube, location))
-					fid = R.id.youtube_fragment;
-				else if (amgr.hasAddon(R.id.web_browser_fragment) && matches(lBrowser, location))
-					fid = R.id.web_browser_fragment;
-			}
+			if (amgr.hasAddon(R.id.tv_fragment) && matches(lTV, location)) fid = R.id.tv_fragment;
+			else if (amgr.hasAddon(R.id.youtube_fragment) && matches(lYoutube, location))
+				fid = R.id.youtube_fragment;
+			else if (amgr.hasAddon(R.id.web_browser_fragment) && matches(lBrowser, location))
+				fid = R.id.web_browser_fragment;
 
 			if (fid == ID_NULL) return false;
 			activity.showFragment(fid);
@@ -247,30 +226,9 @@ class VoiceCommandHandler {
 		MainActivityFragment f = activity.getActiveMainActivityFragment();
 		if ((f == null) || (f.getFragmentId() != id)) {
 			activity.post(() -> searchInFragment(id, cmd, attempt + 1));
-		} else if ((f.getFragmentId() == R.id.folders_fragment) ||
-				(f.getFragmentId() == R.id.playlists_fragment)) {
-			MediaLibFragment mf = (MediaLibFragment) f;
-			mf.findFolder(cmd.getQuery()).onSuccess(folder -> {
-				if (folder == null) {
-					f.voiceCommand(cmd);
-				} else {
-					if (cmd.isPlay()) mf.playFolder(folder);
-					else mf.openFolder(folder);
-				}
-			});
 		} else {
 			f.voiceCommand(cmd);
 		}
-	}
-
-	private void playFavorites(int attempt) {
-		if (attempt == 100) {
-			Log.e("Failed to play favorites");
-			return;
-		}
-		MainActivityFragment f = activity.getActiveMainActivityFragment();
-		if (f instanceof FavoritesFragment) ((FavoritesFragment) f).play();
-		else activity.post(() -> playFavorites(attempt + 1));
 	}
 
 	public void updateWordSubst() {

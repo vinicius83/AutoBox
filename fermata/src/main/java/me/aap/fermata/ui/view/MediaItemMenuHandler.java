@@ -1,6 +1,5 @@
 package me.aap.fermata.ui.view;
 
-import static java.util.Objects.requireNonNull;
 import static me.aap.fermata.media.pref.MediaPrefs.HW_ACCEL_AUTO;
 import static me.aap.fermata.media.pref.MediaPrefs.HW_ACCEL_DECODING;
 import static me.aap.fermata.media.pref.MediaPrefs.HW_ACCEL_DISABLED;
@@ -18,7 +17,6 @@ import static me.aap.fermata.ui.fragment.SettingsFragment.addAutoSubPrefs;
 import static me.aap.fermata.ui.fragment.SettingsFragment.addDelayPrefs;
 import static me.aap.fermata.ui.fragment.SettingsFragment.addSubSizePrefs;
 import static me.aap.fermata.ui.fragment.SettingsFragment.addSubtitlePrefs;
-import static me.aap.utils.async.Completed.completed;
 import static me.aap.utils.async.Completed.completedVoid;
 
 import android.content.Context;
@@ -37,11 +35,8 @@ import me.aap.fermata.media.lib.FolderItem;
 import me.aap.fermata.media.lib.M3uItem;
 import me.aap.fermata.media.lib.MediaLib.ArchiveItem;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
-import me.aap.fermata.media.lib.MediaLib.Favorites;
-import me.aap.fermata.media.lib.MediaLib.Folders;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
-import me.aap.fermata.media.lib.MediaLib.Playlist;
 import me.aap.fermata.media.lib.MediaLib.StreamItem;
 import me.aap.fermata.media.pref.BrowsableItemPrefs;
 import me.aap.fermata.media.pref.MediaLibPrefs;
@@ -146,19 +141,6 @@ public class MediaItemMenuHandler implements OverlayMenu.SelectionHandler {
 
 			if (pi instanceof StreamItem) {
 				b.addItem(R.id.programme_guide, R.drawable.epg, R.string.programme_guide);
-			}
-
-			if (pi.isFavoriteItem()) {
-				b.addItem(R.id.favorites_remove, R.drawable.favorite_filled, R.string.favorites_remove);
-			} else {
-				b.addItem(R.id.favorites_add, R.drawable.favorite, R.string.favorites_add);
-			}
-
-			if ((pi.getParent() instanceof Playlist)) {
-				b.addItem(R.id.playlist_remove_item, R.drawable.playlist_remove,
-						R.string.playlist_remove_item);
-			} else {
-				a.addPlaylistMenu(b, completed(Collections.singletonList(pi)));
 			}
 
 			if (!(item instanceof StreamItem) && !(item instanceof ArchiveItem)) {
@@ -275,27 +257,10 @@ public class MediaItemMenuHandler implements OverlayMenu.SelectionHandler {
 				}
 			}
 
-			if (!(parent instanceof Favorites)) {
-				b.addItem(R.id.favorites_add, R.drawable.favorite, R.string.favorites_add);
-
-				if ((bi instanceof Playlist)) {
-					b.addItem(R.id.playlist_remove, R.drawable.playlist_remove, R.string.playlist_remove)
-							.setData(bi);
-				}
-			}
-
-			if (parent instanceof Folders) {
-				b.addItem(R.id.folders_remove, R.drawable.remove_folder, R.string.remove_folder);
-			}
-
 			if (hasBookmarks) {
 				b.addItem(R.id.bookmarks, R.drawable.bookmark_filled, R.string.bookmarks)
 						.setFutureSubmenu(this::buildBookmarksMenu);
 			}
-			if (!(bi instanceof Playlist)) {
-				a.addPlaylistMenu(b, () -> bi.getPlayableChildren(true), bi::getName);
-			}
-
 			if (hasVideo) {
 				var addUnwatched = hasWatched;
 				b.addItem(R.id.video, R.drawable.video, R.string.video).setSubmenu(sb -> {
@@ -507,38 +472,12 @@ public class MediaItemMenuHandler implements OverlayMenu.SelectionHandler {
 	@Override
 	public boolean menuItemSelected(OverlayMenuItem i) {
 		int id = i.getItemId();
-		MediaLibFragment f;
 		Item item = getItem();
 
-		if (id == R.id.folders_remove) {
-			Folders folders = item.getLib().getFolders();
-			folders.removeItem(item);
-		} else if (id == R.id.programme_guide) {
+		if (id == R.id.programme_guide) {
 			ActivityFragment af = getMainActivity().getActiveFragment();
 			if (af instanceof MediaLibFragment)
 				((MediaLibFragment) af).getAdapter().openEpg((StreamItem) item);
-		} else if (id == R.id.favorites_add) {
-			if (item instanceof PlayableItem) {
-				item.getLib().getFavorites().addItem((PlayableItem) item);
-				f = getMainActivity().getMediaLibFragment(R.id.favorites_fragment);
-				if (f != null) f.reload();
-			} else if (item instanceof BrowsableItem) {
-				((BrowsableItem) item).getPlayableChildren(true).main().onSuccess(list -> {
-					item.getLib().getFavorites().addItems(list);
-					MediaLibFragment mf = getMainActivity().getMediaLibFragment(R.id.favorites_fragment);
-					if (mf != null) mf.reload();
-				});
-			}
-		} else if (id == R.id.favorites_remove) {
-			item.getLib().getFavorites().removeItem((PlayableItem) item);
-			f = getMainActivity().getMediaLibFragment(R.id.favorites_fragment);
-			if (f != null) f.reload();
-		} else if (id == R.id.playlist_remove_item) {
-			getMainActivity().removeFromPlaylist((Playlist) requireNonNull(item.getParent()),
-					Collections.singletonList((PlayableItem) item));
-		} else if (id == R.id.playlist_remove) {
-			Playlist p = i.getData();
-			p.getParent().removeItems(Collections.singletonList(p));
 		} else if (id == R.id.bookmark_remove_all_confirm) {
 			if ((item instanceof PlayableItem)) {
 				((PlayableItem) item).getPrefs().removePref(BOOKMARKS);

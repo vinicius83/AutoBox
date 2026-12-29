@@ -208,8 +208,6 @@
     <string name="current_folder">現在のフォルダー</string>
 
     <string name="folders">フォルダー</string>
-    <string name="favorites">お気に入り</string>
-    <string name="playlists">プレイリスト</string>
     <string name="search">検索</string>
     <string name="filter">フィルター</string>
     <string name="settings">設定</string>
@@ -246,18 +244,11 @@
     <string name="shuffle">シャッフル</string>
     <string name="shuffle_disable">シャッフルしない</string>
     <string name="programme_guide">番組案内</string>
-    <string name="favorites_add">お気に入りに追加</string>
-    <string name="favorites_remove">お気に入りから削除</string>
     <string name="mark_watched">視聴済みとしてマーク</string>
     <string name="mark_unwatched">未視聴としてマーク</string>
     <string name="preferred_media_engine">メディアエンジン</string>
     <string name="by_default">デフォルト</string>
 
-    <string name="playlist_add">プレイリストに追加</string>
-    <string name="playlist_remove_item">プレイリストから削除</string>
-    <string name="playlist_create">プレイリスト作成</string>
-    <string name="playlist_remove">プレイリスト削除</string>
-    <string name="playlist_name">プレイリスト名</string>
 
     <string name="bookmarks">ブックマーク</string>
     <string name="create_bookmark">ブックマーク作成</string>
@@ -380,8 +371,6 @@
     <string name="err_failed_to_play">再生に失敗しました %s</string>
     <string name="err_failed_to_play_cause">再生に失敗しました %1$s: %2$s</string>
     <string name="err_unsupported_source_type">サポートされていないソースタイプです: %s</string>
-    <string name="err_playlist_exists">プレイリストはすでに存在します: %1$s</string>
-    <string name="err_invalid_playlist_name">無効なプレイリスト名です: %1$s</string>
     <string name="err_failed_add_folder">フォルダーの追加に失敗しました: %1$s</string>
     <string name="err_failed_open_url">URLを開けませんでした: %1$s</string>
     <string name="err_failed_install_module">モジュールのインストールに失敗しました: %1$s</string>

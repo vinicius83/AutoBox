@@ -209,8 +209,6 @@ Apagado: pausa</string>
     <string name="current_folder">Carpeta actual</string>
 
     <string name="folders">Carpetas</string>
-    <string name="favorites">Favoritos</string>
-    <string name="playlists">Listas de reproducción</string>
     <string name="search">Buscar</string>
     <string name="filter">Filtro</string>
     <string name="settings">Configuración</string>
@@ -247,18 +245,11 @@ Apagado: pausa</string>
     <string name="shuffle">Aleatorio</string>
     <string name="shuffle_disable">No barajar</string>
     <string name="programme_guide">Programa guiado</string>
-    <string name="favorites_add">Añadir a Favoritos</string>
-    <string name="favorites_remove">Eliminar de favoritos</string>
     <string name="mark_watched">Marcar como visto</string>
     <string name="mark_unwatched">Marcar como no visto</string>
     <string name="preferred_media_engine">Motor de medios preferido</string>
     <string name="by_default">Predeterminado</string>
 
-    <string name="playlist_add">Añadir a la lista de reproducción</string>
-    <string name="playlist_remove_item">Eliminar de la lista de reproducción</string>
-    <string name="playlist_create">Crear lista de reproducción</string>
-    <string name="playlist_remove">Eliminar lista de reproducción</string>
-    <string name="playlist_name">Nombre de la lista de reproducción</string>
 
     <string name="bookmarks">Marcadores</string>
     <string name="create_bookmark">Crear marcador</string>
@@ -383,8 +374,6 @@ Por favor, reinicie la aplicación.</string>
     <string name="err_failed_to_play">No se pudo reproducir %s</string>
     <string name="err_failed_to_play_cause">Error al reproducir %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Tipo de fuente no admitido: %s</string>
-    <string name="err_playlist_exists">La lista de reproducción ya existe: %1$s</string>
-    <string name="err_invalid_playlist_name">Nombre de lista de reproducción no válido: %1$s</string>
     <string name="err_failed_add_folder">No se pudo añadir la carpeta: %1$s</string>
     <string name="err_failed_open_url">No se pudo abrir la URL: %1$s</string>
     <string name="err_failed_install_module">Error al instalar el módulo: %1$s</string>

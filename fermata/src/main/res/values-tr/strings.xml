@@ -201,8 +201,6 @@
     <string name="current_folder">Geçerli klasör</string>
 
     <string name="folders">Klasörler</string>
-    <string name="favorites">Favoriler</string>
-    <string name="playlists">Listeler</string>
     <string name="search">Ara</string>
     <string name="filter">Filtre</string>
     <string name="settings">Ayarlar</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Karıştır</string>
     <string name="shuffle_disable">Karıştırma</string>
     <string name="programme_guide">Program rehberi</string>
-    <string name="favorites_add">Favorilere ekle</string>
-    <string name="favorites_remove">Favorilerden kaldır</string>
     <string name="mark_watched">İzlendi olarak işaretle</string>
     <string name="mark_unwatched">İzlenmedi olarak işaretle</string>
     <string name="preferred_media_engine">Tercih edilen medya motoru</string>
     <string name="by_default">Varsayılan</string>
 
-    <string name="playlist_add">Oynatma listesine ekle</string>
-    <string name="playlist_remove_item">Oynatma listesinden kaldır</string>
-    <string name="playlist_create">Oynatma listesi oluştur</string>
-    <string name="playlist_remove">Oynatma listesini kaldır</string>
-    <string name="playlist_name">Oynatma listesi adı</string>
 
     <string name="bookmarks">Yer işaretleri</string>
     <string name="create_bookmark">Yer imi oluştur</string>
@@ -373,8 +364,6 @@
     <string name="err_failed_to_play">Oynatılamıyor: %s</string>
     <string name="err_failed_to_play_cause">Oynatılamıyor %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Desteklenmeyen kaynak türü: %s</string>
-    <string name="err_playlist_exists">Oynatma listesi zaten var: %1$s</string>
-    <string name="err_invalid_playlist_name">Geçersiz oynatma listesi adı: %1$s</string>
     <string name="err_failed_add_folder">Klasör eklenemiyor: %1$s</string>
     <string name="err_failed_open_url">URL açılamıyor: %1$s</string>
     <string name="err_failed_install_module">Modül yüklenemiyor: %1$s</string>

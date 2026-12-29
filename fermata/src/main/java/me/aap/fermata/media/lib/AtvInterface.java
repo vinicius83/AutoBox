@@ -75,10 +75,7 @@ public class AtvInterface implements Item.ChangeListener {
 	public static AtvInterface create(DefaultMediaLib lib) {
 		Context ctx = lib.getContext();
 		if (!ctx.getPackageManager().hasSystemFeature(FEATURE_LEANBACK)) return null;
-		AtvInterface aif = new AtvInterface(lib);
-		if (!aif.addChannel(lib.getFavorites())) return null;
-		lib.getPlaylists().getChildren().onSuccess(list -> forEach(list, aif::addChannel));
-		return aif;
+		return new AtvInterface(lib);
 	}
 
 	public boolean addChannel(Item i) {

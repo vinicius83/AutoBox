@@ -201,8 +201,6 @@
     <string name="current_folder">ថតបច្ចុប្បន្ន</string>
 
     <string name="folders">ថតឯកសារ</string>
-    <string name="favorites">ចំណូលចិត្ត</string>
-    <string name="playlists">បញ្ជីចាក់</string>
     <string name="search">ស្វែងរក</string>
     <string name="filter">តម្រង</string>
     <string name="settings">ការកំណត់</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">ចៃដន្យ</string>
     <string name="shuffle_disable">បិទការសាប់</string>
     <string name="programme_guide">កម្មវិធីណែនាំ</string>
-    <string name="favorites_add">បន្ថែម​ទៅ​ចំណូលចិត្ត</string>
-    <string name="favorites_remove">លុប​ចេញ​ពី​សំណព្វ</string>
     <string name="mark_watched">សម្គាល់​ថា​បាន​ឃើញ</string>
     <string name="mark_unwatched">សម្គាល់​ថា​មិន​បាន​មើល</string>
     <string name="preferred_media_engine">ម៉ាស៊ីនមេឌៀដែលពេញចិត្ត</string>
     <string name="by_default">លំនាំដើម</string>
 
-    <string name="playlist_add">បន្ថែម​ទៅ​បញ្ជី​ចាក់</string>
-    <string name="playlist_remove_item">លុបចេញពីបញ្ជីចាក់</string>
-    <string name="playlist_create">បង្កើត​បញ្ជី​ចាក់</string>
-    <string name="playlist_remove">លុបបញ្ជីចាក់ចេញ</string>
-    <string name="playlist_name">ឈ្មោះ​បញ្ជី​ចាក់</string>
 
     <string name="bookmarks">ចំណាំ</string>
     <string name="create_bookmark">បង្កើត​ចំណាំ</string>
@@ -372,8 +363,6 @@
     <string name="err_failed_to_play">បាន​បរាជ័យ​ក្នុង​ការ​លេង %s</string>
     <string name="err_failed_to_play_cause">បាន​បរាជ័យ​ក្នុង​ការ​លេង %1$s៖ %2$s</string>
     <string name="err_unsupported_source_type">ប្រភេទប្រភពដែលមិនគាំទ្រ៖ %s</string>
-    <string name="err_playlist_exists">បញ្ជី​ចាក់​មាន​រួច​ហើយ៖ %1$s</string>
-    <string name="err_invalid_playlist_name">ឈ្មោះ​បញ្ជី​ចាក់​មិន​ត្រឹមត្រូវ៖ %1$s</string>
     <string name="err_failed_add_folder">បាន​បរាជ័យ​ក្នុង​ការ​បន្ថែម​ថត៖ %1$s</string>
     <string name="err_failed_open_url">បាន​បរាជ័យ​ក្នុង​ការ​បើក URL៖ %1$s</string>
     <string name="err_failed_install_module">បាន​បរាជ័យ​ក្នុង​ការ​ដំឡើង​ម៉ូឌុល៖ %1$s</string>

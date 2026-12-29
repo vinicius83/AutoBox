@@ -216,8 +216,6 @@
     <string name="current_folder">Current folder</string>
 
     <string name="folders">Folders</string>
-    <string name="favorites">Favorites</string>
-    <string name="playlists">Playlists</string>
     <string name="search">Search</string>
     <string name="filter">Filter</string>
     <string name="settings">Settings</string>
@@ -255,18 +253,11 @@
     <string name="shuffle">Shuffle</string>
     <string name="shuffle_disable">Do not shuffle</string>
     <string name="programme_guide">Programme guide</string>
-    <string name="favorites_add">Add to favorites</string>
-    <string name="favorites_remove">Remove from favorites</string>
     <string name="mark_watched">Mark as watched</string>
     <string name="mark_unwatched">Mark as unwatched</string>
     <string name="preferred_media_engine">Preferred media engine</string>
     <string name="by_default">Default</string>
 
-    <string name="playlist_add">Add to playlist</string>
-    <string name="playlist_remove_item">Remove from playlist</string>
-    <string name="playlist_create">Create playlist</string>
-    <string name="playlist_remove">Remove playlist</string>
-    <string name="playlist_name">Playlist name</string>
 
     <string name="bookmarks">Bookmarks</string>
     <string name="create_bookmark">Create bookmark</string>
@@ -393,8 +384,6 @@
     <string name="err_failed_to_play">Failed to play %s</string>
     <string name="err_failed_to_play_cause">Failed to play %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Unsupported source type: %s</string>
-    <string name="err_playlist_exists">Playlist already exists: %1$s</string>
-    <string name="err_invalid_playlist_name">Invalid playlist name: %1$s</string>
     <string name="err_failed_add_folder">Failed to add folder: %1$s</string>
     <string name="err_failed_open_url">Failed to open URL: %1$s</string>
     <string name="err_failed_install_module">Failed to install module: %1$s</string>

@@ -209,8 +209,6 @@
     <string name="current_folder">Текуща папка</string>
 
     <string name="folders">Папки</string>
-    <string name="favorites">Любими</string>
-    <string name="playlists">Плейлисти</string>
     <string name="search">Търсене</string>
     <string name="filter">Филтър</string>
     <string name="settings">Настройки</string>
@@ -248,18 +246,11 @@
     <string name="shuffle">Разбъркване</string>
     <string name="shuffle_disable">Без разбъркване</string>
     <string name="programme_guide">Програма</string>
-    <string name="favorites_add">Добавяне в любими</string>
-    <string name="favorites_remove">Премахване от любими</string>
     <string name="mark_watched">Маркиране като гледано</string>
     <string name="mark_unwatched">Маркиране като негледано</string>
     <string name="preferred_media_engine">Предпочитан медиен механизъм</string>
     <string name="by_default">По подразбиране</string>
 
-    <string name="playlist_add">Добавяне на плейлист</string>
-    <string name="playlist_remove_item">Премахване от плейлиста</string>
-    <string name="playlist_create">Създаване на плейлист</string>
-    <string name="playlist_remove">Премахване на плейлиста</string>
-    <string name="playlist_name">Име на плейлиста</string>
 
     <string name="bookmarks">Отметки</string>
     <string name="create_bookmark">Създаване на отметка</string>
@@ -382,8 +373,6 @@
     <string name="err_failed_to_play">Неуспешно възпроизвеждане на %s</string>
     <string name="err_failed_to_play_cause">Неуспешно възпроизвеждане на %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Неподдържан тип източник: %s</string>
-    <string name="err_playlist_exists">Плейлистът вече съществува: %1$s</string>
-    <string name="err_invalid_playlist_name">Невалидно име на плейлист: %1$s</string>
     <string name="err_failed_add_folder">Неуспешно добавяне на папка: %1$s</string>
     <string name="err_failed_open_url">Неуспешно отваряне на URL адрес: %1$s</string>
     <string name="err_failed_install_module">Неуспешно инсталиране на модул: %1$s</string>

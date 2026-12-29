@@ -201,8 +201,6 @@
     <string name="current_folder">Dosarul curent</string>
 
     <string name="folders">Dosare</string>
-    <string name="favorites">Favorite</string>
-    <string name="playlists">Liste de redare</string>
     <string name="search">Căutare</string>
     <string name="filter">Filtru</string>
     <string name="settings">Setări</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Amestecare</string>
     <string name="shuffle_disable">Nu se amestecă</string>
     <string name="programme_guide">Ghid programe</string>
-    <string name="favorites_add">Adaugă la favorite</string>
-    <string name="favorites_remove">Elimină din favorite</string>
     <string name="mark_watched">Marchează ca văzut</string>
     <string name="mark_unwatched">Marchează ca nevizionat</string>
     <string name="preferred_media_engine">Motor media preferat</string>
     <string name="by_default">Implicit</string>
 
-    <string name="playlist_add">Adaugă la lista de redare</string>
-    <string name="playlist_remove_item">Elimină din lista de redare</string>
-    <string name="playlist_create">Creează lista de redare</string>
-    <string name="playlist_remove">Elimină lista de redare</string>
-    <string name="playlist_name">Nume listă de redare</string>
 
     <string name="bookmarks">Marcaje</string>
     <string name="create_bookmark">Creare marcaj</string>
@@ -373,8 +364,6 @@
     <string name="err_failed_to_play">Redare eșuată %s</string>
     <string name="err_failed_to_play_cause">Redare eșuată %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Tip sursă neacceptat: %s</string>
-    <string name="err_playlist_exists">Listă de redare existentă: %1$s</string>
-    <string name="err_invalid_playlist_name">Nume nevalid pentru lista de redare: %1$s</string>
     <string name="err_failed_add_folder">Nu s-a putut adăuga dosarul: %1$s</string>
     <string name="err_failed_open_url">Eșuare deschidere URL: %1$s</string>
     <string name="err_failed_install_module">Instalarea modulului a eșuat: %1$s</string>

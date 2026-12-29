@@ -201,8 +201,6 @@
     <string name="current_folder">Cartella attuale</string>
 
     <string name="folders">Cartelle</string>
-    <string name="favorites">Preferiti</string>
-    <string name="playlists">Playlist</string>
     <string name="search">Cerca</string>
     <string name="filter">Filtra</string>
     <string name="settings">Impostazioni</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Casuale</string>
     <string name="shuffle_disable">Non casuale</string>
     <string name="programme_guide">Guida programmi</string>
-    <string name="favorites_add">Aggiungi ai preferiti</string>
-    <string name="favorites_remove">Rimuovi dai preferiti</string>
     <string name="mark_watched">Contrassegna come visto</string>
     <string name="mark_unwatched">Contrassegna come non visto</string>
     <string name="preferred_media_engine">Motore multimediale</string>
     <string name="by_default">Predefinito</string>
 
-    <string name="playlist_add">Aggiungi a playlist</string>
-    <string name="playlist_remove_item">Rimuovi dalla playlist</string>
-    <string name="playlist_create">Crea playlist</string>
-    <string name="playlist_remove">Rimuovi playlist</string>
-    <string name="playlist_name">Nome playlist</string>
 
     <string name="bookmarks">Segnalibri</string>
     <string name="create_bookmark">Crea segnalibro</string>
@@ -373,8 +364,6 @@
     <string name="err_failed_to_play">Impossibile riprodurre %s</string>
     <string name="err_failed_to_play_cause">Impossibile riprodurre %1$s: %2$s</string>
     <string name="err_unsupported_source_type">File non supportato: %s</string>
-    <string name="err_playlist_exists">La playlist esiste già: %1$s</string>
-    <string name="err_invalid_playlist_name">Nome playlist non valido: %1$s</string>
     <string name="err_failed_add_folder">Impossibile aggiungere cartella: %1$s</string>
     <string name="err_failed_open_url">Impossibile aprire URL: %1$s</string>
     <string name="err_failed_install_module">Impossibile installare modulo: %1$s</string>

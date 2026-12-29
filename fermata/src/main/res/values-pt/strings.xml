@@ -208,8 +208,6 @@
     <string name="current_folder">Pasta atual</string>
 
     <string name="folders">Pastas</string>
-    <string name="favorites">Favoritos</string>
-    <string name="playlists">Lista de Reprodução</string>
     <string name="search">Procurar</string>
     <string name="filter">Filtrar</string>
     <string name="settings">Definições</string>
@@ -246,18 +244,11 @@
     <string name="shuffle">Misturar</string>
     <string name="shuffle_disable">Não misturar</string>
     <string name="programme_guide">Guia do Programa</string>
-    <string name="favorites_add">Adicionar aos favoritos</string>
-    <string name="favorites_remove">Remover dos favoritos</string>
     <string name="mark_watched">Marcar como visto</string>
     <string name="mark_unwatched">Marcar como não visto</string>
     <string name="preferred_media_engine">Motor multimédia preferido</string>
     <string name="by_default">Predefinido</string>
 
-    <string name="playlist_add">Adicionar à lista de reprodução</string>
-    <string name="playlist_remove_item">Remover da lista de reprodução</string>
-    <string name="playlist_create">Criar lista de reprodução</string>
-    <string name="playlist_remove">Remover lista de reprodução</string>
-    <string name="playlist_name">Nome da lista de reprodução</string>
 
     <string name="bookmarks">Favoritos</string>
     <string name="create_bookmark">Criar favorito</string>
@@ -383,8 +374,6 @@
     <string name="err_failed_to_play">Falha ao reproduzir %s</string>
     <string name="err_failed_to_play_cause">Falha ao Reproduzir %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Tipo de fonte não suportada: %s</string>
-    <string name="err_playlist_exists">Lista de reprodução existente: %1$s</string>
-    <string name="err_invalid_playlist_name">Nome da lista de reprodução inválida: %1$s</string>
     <string name="err_failed_add_folder">Falha ao adicionar pasta: %1$s</string>
     <string name="err_failed_open_url">Falha ao abrir a ligação: %1$s</string>
     <string name="err_failed_install_module">Falha ao instalar o módulo: %1$s</string>

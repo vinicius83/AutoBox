@@ -208,8 +208,6 @@
     <string name="current_folder">aktueller Ordner</string>
 
     <string name="folders">Ordner</string>
-    <string name="favorites">Favoriten</string>
-    <string name="playlists">Playlisten</string>
     <string name="search">Suche</string>
     <string name="filter">Filter</string>
     <string name="settings">Einstellungen</string>
@@ -246,18 +244,11 @@
     <string name="shuffle">Shuffle</string>
     <string name="shuffle_disable">nicht Shufflen</string>
     <string name="programme_guide">Programmübersicht</string>
-    <string name="favorites_add">zu Favoriten hinzufügen</string>
-    <string name="favorites_remove">von Favoriten entfernen</string>
     <string name="mark_watched">als "gesehen" markieren</string>
     <string name="mark_unwatched">als "ungesehen" markieren</string>
     <string name="preferred_media_engine">Bevorzugte Medien-Engine</string>
     <string name="by_default">Standard</string>
 
-    <string name="playlist_add">zur Playlist hinzufügen</string>
-    <string name="playlist_remove_item">von Playlist entfernen</string>
-    <string name="playlist_create">Playlist erstellen</string>
-    <string name="playlist_remove">Playlist löschen</string>
-    <string name="playlist_name">Playlist - Name</string>
 
     <string name="bookmarks">Lesezeichen</string>
     <string name="create_bookmark">Lesezeichen erstellen</string>
@@ -380,8 +371,6 @@
     <string name="err_failed_to_play">Abspielen fehlgeschlagen %s</string>
     <string name="err_failed_to_play_cause">konnte nicht abgespielt werden %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Nicht unterstützter Quellentyp: %s</string>
-    <string name="err_playlist_exists">Playlist existiert bereits: %1$s</string>
-    <string name="err_invalid_playlist_name">Ungültiger Playlist-Name: %1$s</string>
     <string name="err_failed_add_folder">Ordner hinzufügen fehlgeschlagen: %1$s</string>
     <string name="err_failed_open_url">URL konnte nicht geöffnet werden: %1$s</string>
     <string name="err_failed_install_module">Modul konnte nicht installiert werden: %1$s</string>

@@ -2,7 +2,6 @@ package me.aap.fermata.ui.fragment;
 
 import static android.content.res.Configuration.ORIENTATION_PORTRAIT;
 import static java.util.Collections.singletonList;
-import static java.util.Objects.requireNonNull;
 import static me.aap.fermata.media.engine.MediaEngine.NO_SUBTITLES;
 import static me.aap.fermata.media.pref.BrowsableItemPrefs.SORT_MASK_NAME_RND;
 import static me.aap.fermata.ui.activity.MainActivityPrefs.getGridViewPrefKey;
@@ -10,7 +9,6 @@ import static me.aap.fermata.ui.activity.MainActivityPrefs.hasGridViewPref;
 import static me.aap.fermata.ui.activity.MainActivityPrefs.hasTextIconSizePref;
 import static me.aap.utils.async.Completed.completed;
 import static me.aap.utils.async.Completed.completedNull;
-import static me.aap.utils.collection.CollectionUtils.filterMap;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -313,14 +311,6 @@ public abstract class MediaLibFragment extends MainActivityFragment implements M
 			return true;
 		} else if (itemId == R.id.rescan) {
 			rescan();
-			return true;
-		} else if (itemId == R.id.favorites_add) {
-			requireNonNull(getLib()).getFavorites().addItems(filterMap(getAdapter().getList(),
-					MediaItemWrapper::isSelected, (i, w, l) -> l.add((PlayableItem) w.getItem()),
-					ArrayList::new));
-			discardSelection();
-			MediaLibFragment f = getMainActivity().getMediaLibFragment(R.id.favorites_fragment);
-			if (f != null) f.reload();
 			return true;
 		}
 

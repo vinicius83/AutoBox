@@ -208,8 +208,6 @@
     <string name="current_folder">目前檔案夾</string>
 
     <string name="folders">檔案夾</string>
-    <string name="favorites">我的最愛</string>
-    <string name="playlists">播放清單</string>
     <string name="search">搜尋</string>
     <string name="filter">過濾</string>
     <string name="settings">設定</string>
@@ -246,18 +244,11 @@
     <string name="shuffle">隨機播放</string>
     <string name="shuffle_disable">取消隨機播放</string>
     <string name="programme_guide">說明</string>
-    <string name="favorites_add">加入我的最愛</string>
-    <string name="favorites_remove">從我的最愛移除</string>
     <string name="mark_watched">標示為已播放</string>
     <string name="mark_unwatched">標示為未播放</string>
     <string name="preferred_media_engine">預設影音播放器</string>
     <string name="by_default">預設</string>
 
-    <string name="playlist_add">加入播放清單</string>
-    <string name="playlist_remove_item">從播放清單移除</string>
-    <string name="playlist_create">新增播放清單</string>
-    <string name="playlist_remove">移除播放清單</string>
-    <string name="playlist_name">播放清單名稱</string>
 
     <string name="bookmarks">書籤</string>
     <string name="create_bookmark">新增書籤</string>
@@ -380,8 +371,6 @@
     <string name="err_failed_to_play">無法播放 %s</string>
     <string name="err_failed_to_play_cause">無法播放 %1$s: %2$s</string>
     <string name="err_unsupported_source_type">不支援的來源類型: %s</string>
-    <string name="err_playlist_exists">播放清單已存在: %1$s</string>
-    <string name="err_invalid_playlist_name">無效的播放清單名稱: %1$s</string>
     <string name="err_failed_add_folder">無法新增資料夾: %1$s</string>
     <string name="err_failed_open_url">無法開啟網站: %1$s</string>
     <string name="err_failed_install_module">無法安裝模組: %1$s</string>

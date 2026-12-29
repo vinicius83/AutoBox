@@ -201,8 +201,6 @@
     <string name="current_folder">Текущая папка</string>
 
     <string name="folders">Папки</string>
-    <string name="favorites">Избранное</string>
-    <string name="playlists">Плейлисты</string>
     <string name="search">Поиск</string>
     <string name="filter">Фильтр</string>
     <string name="settings">Настройки</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Перемешать</string>
     <string name="shuffle_disable">Не перемешивать</string>
     <string name="programme_guide">Программа передач</string>
-    <string name="favorites_add">Добавить в избранное</string>
-    <string name="favorites_remove">Удалить из избранного</string>
     <string name="mark_watched">Пометить как просмотренное</string>
     <string name="mark_unwatched">Пометить как не просмотренное</string>
     <string name="preferred_media_engine">Предпочтительный медиа движок</string>
     <string name="by_default">По умолчанию</string>
 
-    <string name="playlist_add">Добавить в плейлист</string>
-    <string name="playlist_remove_item">Удалить из плейлиста</string>
-    <string name="playlist_create">Создать плейлист</string>
-    <string name="playlist_remove">Удалить плейлист</string>
-    <string name="playlist_name">Название плейлиста</string>
 
     <string name="bookmarks">Закладки</string>
     <string name="create_bookmark">Создать закладку</string>
@@ -373,8 +364,6 @@
     <string name="err_failed_to_play">Не удалось воспроизвести %s</string>
     <string name="err_failed_to_play_cause">Не удалось воспроизвести %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Неподдерживаемый тип источника: %s</string>
-    <string name="err_playlist_exists">Плейлист уже существует: %1$s</string>
-    <string name="err_invalid_playlist_name">Невалидное имя плейлиста: %1$s</string>
     <string name="err_failed_add_folder">Не удалось добавить директорию: %1$s</string>
     <string name="err_failed_open_url">Не удалось открыть URL: %1$s</string>
     <string name="err_failed_install_module">Не удалось установить модуль: %1$s</string>

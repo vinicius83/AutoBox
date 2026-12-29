@@ -201,8 +201,6 @@
     <string name="current_folder">Bieżący folder</string>
 
     <string name="folders">Folder</string>
-    <string name="favorites">Ulubione</string>
-    <string name="playlists">Lista odtwarzania</string>
     <string name="search">Szukaj</string>
     <string name="filter">Filtruj</string>
     <string name="settings">Ustawienia</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Przetasuj</string>
     <string name="shuffle_disable">Nie tasuj</string>
     <string name="programme_guide">Program stacji TV</string>
-    <string name="favorites_add">Dodaj do ulubionych</string>
-    <string name="favorites_remove">Usuń z ulubionych</string>
     <string name="mark_watched">Zaznacz jako obejrzane</string>
     <string name="mark_unwatched">Zaznacz jako nieobejrzane</string>
     <string name="preferred_media_engine">Preferowany silnik multimediów</string>
     <string name="by_default">Domyślny</string>
 
-    <string name="playlist_add">Dodaj do listy odtwarzania</string>
-    <string name="playlist_remove_item">Usuń z listy odtwarzania</string>
-    <string name="playlist_create">Utwórz listę odtwarzania</string>
-    <string name="playlist_remove">Usuń listę odtwarzania</string>
-    <string name="playlist_name">Nazwa listy odtwarzania</string>
 
     <string name="bookmarks">Zakładki</string>
     <string name="create_bookmark">Utwórz zakładkę</string>
@@ -373,8 +364,6 @@
     <string name="err_failed_to_play">Nie udało się odtworzyć %s</string>
     <string name="err_failed_to_play_cause">Nie udało się odtworzyć %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Nieobsługiwany typ źródła: %s</string>
-    <string name="err_playlist_exists">Lista odtwarzania już istnieje: %1$s</string>
-    <string name="err_invalid_playlist_name">Nieprawidłowa nazwa listy odtwarzania: %1$s</string>
     <string name="err_failed_add_folder">Nie udało się dodać folderu: %1$s</string>
     <string name="err_failed_open_url">Nie udało się otworzyć URL: %1$s</string>
     <string name="err_failed_install_module">Nie udało się zainstalować modułu: %1$s</string>

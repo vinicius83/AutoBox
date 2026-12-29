@@ -208,8 +208,6 @@
     <string name="current_folder">현재 폴더</string>
 
     <string name="folders">폴더</string>
-    <string name="favorites">즐겨찾기</string>
-    <string name="playlists">재생목록</string>
     <string name="search">검색</string>
     <string name="filter">필터</string>
     <string name="settings">설정</string>
@@ -246,18 +244,11 @@
     <string name="shuffle">무작위 재생</string>
     <string name="shuffle_disable">무작위 재생 안함</string>
     <string name="programme_guide">프로그램 안내</string>
-    <string name="favorites_add">즐겨찾기 추가</string>
-    <string name="favorites_remove">즐겨찾기 삭제</string>
     <string name="mark_watched">시청완료로 마크</string>
     <string name="mark_unwatched">시청전으로 마크</string>
     <string name="preferred_media_engine">선호하는 미디어엔진</string>
     <string name="by_default">기본설정</string>
 
-    <string name="playlist_add">재생목록 추가</string>
-    <string name="playlist_remove_item">재생목록 삭제</string>
-    <string name="playlist_create">재생목록 작성</string>
-    <string name="playlist_remove">재생목록 삭제</string>
-    <string name="playlist_name">재생목록 이름</string>
 
     <string name="bookmarks">북마크</string>
     <string name="create_bookmark">북마크 작성</string>
@@ -380,8 +371,6 @@
     <string name="err_failed_to_play">재생에 실패 했습니다 %s</string>
     <string name="err_failed_to_play_cause">지생에 실패 했습니다 %1$s: %2$s</string>
     <string name="err_unsupported_source_type">지원하지 않는 소스 유형입니다: %s</string>
-    <string name="err_playlist_exists">재생목록이 이미 존재 합니다: %1$s</string>
-    <string name="err_invalid_playlist_name">유효하지 않는 재생목록입니다: %1$s</string>
     <string name="err_failed_add_folder">폴더 추가에 실패 했습니다: %1$s</string>
     <string name="err_failed_open_url">URL을 열지 못했습니다: %1$s</string>
     <string name="err_failed_install_module">모듈설치에 실패했습니다: %1$s</string>

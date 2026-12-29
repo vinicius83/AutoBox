@@ -84,7 +84,6 @@ import android.os.Handler;
 import android.support.v4.media.MediaDescriptionCompat;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
-import android.support.v4.media.session.MediaSessionCompat.QueueItem;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.text.TextUtils;
 import android.view.KeyEvent;
@@ -114,7 +113,6 @@ import me.aap.fermata.media.engine.MediaEngineProvider;
 import me.aap.fermata.media.engine.SubtitleStreamInfo;
 import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
-import me.aap.fermata.media.lib.MediaLib.Favorites;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.lib.MediaLib.StreamItem;
@@ -156,9 +154,6 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 			"me.aap.fermata.action.shuffle" + ".enable";
 	private static final String CUSTOM_ACTION_SHUFFLE_DISABLE =
 			"me.aap.fermata.action.shuffle.disable";
-	private static final String CUSTOM_ACTION_FAVORITES_ADD = "me.aap.fermata.action.favorites.add";
-	private static final String CUSTOM_ACTION_FAVORITES_REMOVE =
-			"me.aap.fermata.action.favorites.remove";
 	private static final long SUPPORTED_ACTIONS =
 			ACTION_PLAY | ACTION_STOP | ACTION_PAUSE | ACTION_PLAY_PAUSE | ACTION_PLAY_FROM_MEDIA_ID |
 					ACTION_PLAY_FROM_SEARCH | ACTION_PLAY_FROM_URI | ACTION_SKIP_TO_PREVIOUS |
@@ -179,8 +174,6 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	private final PlaybackStateCompat.CustomAction customRepeatDisable;
 	private final PlaybackStateCompat.CustomAction customShuffleEnable;
 	private final PlaybackStateCompat.CustomAction customShuffleDisable;
-	private final PlaybackStateCompat.CustomAction customFavoritesAdd;
-	private final PlaybackStateCompat.CustomAction customFavoritesRemove;
 	private final BroadcastReceiver onNoisy;
 	@Nullable
 	private final BroadcastReceiver onCarConnection;
@@ -229,11 +222,6 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		customShuffleDisable =
 				new PlaybackStateCompat.CustomAction.Builder(CUSTOM_ACTION_SHUFFLE_DISABLE,
 						ctx.getString(R.string.shuffle_disable), R.drawable.shuffle_filled).build();
-		customFavoritesAdd = new PlaybackStateCompat.CustomAction.Builder(CUSTOM_ACTION_FAVORITES_ADD,
-				ctx.getString(R.string.favorites_add), R.drawable.favorite).build();
-		customFavoritesRemove =
-				new PlaybackStateCompat.CustomAction.Builder(CUSTOM_ACTION_FAVORITES_REMOVE,
-						ctx.getString(R.string.favorites_remove), R.drawable.favorite_filled).build();
 
 		currentState = new PlaybackStateCompat.Builder().setActions(SUPPORTED_ACTIONS).build();
 		setPlaybackState(currentState);
@@ -877,8 +865,6 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 			case CUSTOM_ACTION_REPEAT_DISABLE -> repeatEnableDisable(false);
 			case CUSTOM_ACTION_SHUFFLE_ENABLE -> shuffleEnableDisable(true);
 			case CUSTOM_ACTION_SHUFFLE_DISABLE -> shuffleEnableDisable(false);
-			case CUSTOM_ACTION_FAVORITES_ADD -> favoriteAddRemove(true);
-			case CUSTOM_ACTION_FAVORITES_REMOVE -> favoriteAddRemove(false);
 		}
 	}
 
@@ -914,39 +900,6 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		}
 
 		setPlaybackState(new PlaybackStateCompat.Builder(state).build());
-	}
-
-	void favoriteAddRemove(boolean add) {
-		PlayableItem i = getCurrentItem();
-		if (i == null) return;
-
-		Favorites favorites = lib.getFavorites();
-		PlaybackStateCompat state = getPlaybackState();
-		List<PlaybackStateCompat.CustomAction> actions = state.getCustomActions();
-
-		if (add) CollectionUtils.replace(actions, customFavoritesAdd, customFavoritesRemove);
-		else CollectionUtils.replace(actions, customFavoritesRemove, customFavoritesAdd);
-
-		if (add) favorites.addItem(i);
-		else favorites.removeItem(i);
-
-		if (i.getParent() == favorites) {
-			favorites.getQueue().main().onSuccess(q -> {
-				if (i != getCurrentItem()) return;
-				session.setQueue(q);
-				String id = i.getId();
-
-				for (QueueItem qi : q) {
-					if (id.equals(qi.getDescription().getMediaId())) {
-						PlaybackStateCompat.Builder b = new PlaybackStateCompat.Builder(state);
-						b.setActiveQueueItemId(qi.getQueueId()).build();
-						setPlaybackState(b.build());
-					}
-				}
-			});
-		} else {
-			setPlaybackState(new PlaybackStateCompat.Builder(state).build());
-		}
 	}
 
 	@Override
@@ -1415,8 +1368,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 				.setState(state, position, speed).setActiveQueueItemId(qid).addCustomAction(customRewind)
 				.addCustomAction(customFastForward)
 				.addCustomAction(repeat ? customRepeatDisable : customRepeatEnable)
-				.addCustomAction(shuffle ? customShuffleDisable : customShuffleEnable)
-				.addCustomAction(i.isFavoriteItem() ? customFavoritesRemove : customFavoritesAdd).build();
+				.addCustomAction(shuffle ? customShuffleDisable : customShuffleEnable).build();
 	}
 
 	// Between items, while loading or seeking: Fermata hasn't given up playing

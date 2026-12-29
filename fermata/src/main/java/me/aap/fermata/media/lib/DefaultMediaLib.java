@@ -56,8 +56,6 @@ public class DefaultMediaLib extends BasicEventBroadcaster<PreferenceStore.Liste
 	private final Context ctx;
 	private final SharedPreferences sharedPreferences;
 	private final DefaultFolders folders;
-	private final DefaultFavorites favorites;
-	private final DefaultPlaylists playlists;
 	private final MediaEngineManager mediaEngineManager;
 	private final MetadataRetriever metadataRetriever;
 	private final Map<String, WeakRef<Item>> itemCache = new HashMap<>();
@@ -71,8 +69,6 @@ public class DefaultMediaLib extends BasicEventBroadcaster<PreferenceStore.Liste
 		mediaEngineManager = new MediaEngineManager(this);
 		metadataRetriever = new MetadataRetriever(mediaEngineManager);
 		folders = new DefaultFolders(this);
-		favorites = new DefaultFavorites(this);
-		playlists = new DefaultPlaylists(this);
 		atvInterface = AtvInterface.create(this);
 		addBroadcastListener(this);
 	}
@@ -109,12 +105,7 @@ public class DefaultMediaLib extends BasicEventBroadcaster<PreferenceStore.Liste
 
 		int idx = id.indexOf(':');
 		if (idx == -1) {
-			return switch (id) {
-				case DefaultFolders.ID -> completed(getFolders());
-				case DefaultFavorites.ID -> completed(getFavorites());
-				case DefaultPlaylists.ID -> completed(getPlaylists());
-				default -> ifNull(AddonManager.get().getItem(this, null, id), completedNull());
-			};
+			return ifNull(AddonManager.get().getItem(this, null, id), completedNull());
 		}
 
 		try {
@@ -127,8 +118,6 @@ public class DefaultMediaLib extends BasicEventBroadcaster<PreferenceStore.Liste
 				case M3uItem.SCHEME -> M3uItem.create(this, id);
 				case M3uGroupItem.SCHEME -> M3uGroupItem.create(this, id);
 				case M3uTrackItem.SCHEME -> M3uTrackItem.create(this, id);
-				case DefaultFavorites.SCHEME -> getFavorites().getItem(id);
-				case DefaultPlaylists.SCHEME -> getPlaylists().getItem(id);
 				default -> ifNull(AddonManager.get().getItem(this, scheme, id), completedNull());
 			};
 		} catch (Throwable ex) {
@@ -162,14 +151,11 @@ public class DefaultMediaLib extends BasicEventBroadcaster<PreferenceStore.Liste
 		result.detach();
 
 		if (getRootId().equals(parentMediaId)) {
-			List<MediaItem> items = new ArrayList<>(4);
+			List<MediaItem> items = new ArrayList<>();
 			getLastPlayedItem().then(i -> (i == null) ? completedNull() : i.asMediaItem())
 					.onSuccess(i -> {
 						if (i != null) items.add(i);
-					}).then(v -> getFolders().asMediaItem()).onSuccess(items::add)
-					.then(v -> getFavorites().asMediaItem()).onSuccess(items::add)
-					.then(v -> getPlaylists().asMediaItem()).onSuccess(items::add)
-
+					})
 					.then(v -> Async.forEach(i -> i.asMediaItem().onSuccess(items::add),
 							CollectionUtils.map(AddonManager.get().getAddons(MediaLibAddon.class),
 									a -> a.getRootItem(this)))).onCompletion((r, err) -> {
@@ -238,18 +224,6 @@ public class DefaultMediaLib extends BasicEventBroadcaster<PreferenceStore.Liste
 	@Override
 	public DefaultFolders getFolders() {
 		return folders;
-	}
-
-	@NonNull
-	@Override
-	public DefaultFavorites getFavorites() {
-		return favorites;
-	}
-
-	@NonNull
-	@Override
-	public DefaultPlaylists getPlaylists() {
-		return playlists;
 	}
 
 	@NonNull

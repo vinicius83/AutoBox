@@ -209,11 +209,6 @@ public class PlayableItemWrapper implements PlayableItem {
 	}
 
 	@Override
-	public boolean isFavoriteItem() {
-		return getItem().isFavoriteItem();
-	}
-
-	@Override
 	public boolean isRepeatItemEnabled() {
 		return getItem().isRepeatItemEnabled();
 	}

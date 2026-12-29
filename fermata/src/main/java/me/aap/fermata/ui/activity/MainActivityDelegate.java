@@ -44,7 +44,6 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.net.Uri;
 import android.os.Build.VERSION;
@@ -75,7 +74,6 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.ContentLoadingProgressBar;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.textview.MaterialTextView;
 
@@ -106,19 +104,15 @@ import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
-import me.aap.fermata.media.lib.MediaLib.Playlist;
 import me.aap.fermata.media.lib.SearchFolder;
 import me.aap.fermata.media.pref.PlaybackControlPrefs;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.media.service.MediaSessionCallbackAssistant;
 import me.aap.fermata.ui.fragment.AudioEffectsFragment;
-import me.aap.fermata.ui.fragment.FavoritesFragment;
-import me.aap.fermata.ui.fragment.FoldersFragment;
 import me.aap.fermata.ui.fragment.MainActivityFragment;
 import me.aap.fermata.ui.fragment.MediaLibFragment;
 import me.aap.fermata.ui.fragment.NavBarMediator;
-import me.aap.fermata.ui.fragment.PlaylistsFragment;
 import me.aap.fermata.ui.fragment.SettingsFragment;
 import me.aap.fermata.ui.fragment.SubtitlesFragment;
 import me.aap.fermata.ui.view.BodyLayout;
@@ -132,11 +126,9 @@ import me.aap.utils.event.ListenerLeakDetector;
 import me.aap.utils.function.Cancellable;
 import me.aap.utils.function.Function;
 import me.aap.utils.function.IntObjectFunction;
-import me.aap.utils.function.Supplier;
 import me.aap.utils.log.Log;
 import me.aap.utils.misc.MiscUtils;
 import me.aap.utils.pref.PreferenceStore;
-import me.aap.utils.ui.UiUtils;
 import me.aap.utils.ui.activity.ActivityDelegate;
 import me.aap.utils.ui.activity.AppActivity;
 import me.aap.utils.ui.fragment.ActivityFragment;
@@ -372,12 +364,11 @@ public class MainActivityDelegate extends ActivityDelegate
 			if ((fail1 != null) && !isCancellation(fail1)) {
 				Log.e(fail1, "Last played track not found");
 			}
-			if ((ok == null) || !ok) showFragment(R.id.folders_fragment);
+			if (!Boolean.TRUE.equals(ok) && getActiveFragment() == null) showHome();
 			checkUpdates();
 		});
 
 		if (!f.isDone() || f.isFailed() || !Boolean.TRUE.equals(f.peek())) {
-			showFragment(R.id.folders_fragment);
 			setContentLoading(f);
 		}
 	}
@@ -727,7 +718,13 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	public void backToNavFragment() {
 		int id = getActiveNavItemId();
-		showFragment((id == ID_NULL) ? R.id.folders_fragment : id);
+		if (id == ID_NULL) showHome();
+		else showFragment(id);
+	}
+
+	private void showHome() {
+		if (AUTOBOX && getAppActivity().returnToAutoBoxMenu()) return;
+		showFragment(R.id.settings_fragment);
 	}
 
 	@Override
@@ -753,13 +750,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	}
 
 	protected ActivityFragment createFragment(int id) {
-		if (id == R.id.folders_fragment) {
-			return new FoldersFragment();
-		} else if (id == R.id.favorites_fragment) {
-			return new FavoritesFragment();
-		} else if (id == R.id.playlists_fragment) {
-			return new PlaylistsFragment();
-		} else if (id == R.id.settings_fragment) {
+		if (id == R.id.settings_fragment) {
 			return new SettingsFragment();
 		} else if (id == R.id.audio_effects_fragment) {
 			return new AudioEffectsFragment();
@@ -782,16 +773,6 @@ public class MainActivityDelegate extends ActivityDelegate
 		return (f instanceof MainActivityFragment) ? (MainActivityFragment) f : null;
 	}
 
-	@Nullable
-	public MediaLibFragment getMediaLibFragment(int id) {
-		for (Fragment f : getSupportFragmentManager().getFragments()) {
-			if (!(f instanceof MediaLibFragment m)) continue;
-			if (m.getFragmentId() == id) return m;
-		}
-
-		return null;
-	}
-
 	public boolean hasCurrent() {
 		PlayableItem pi = getMediaServiceBinder().getCurrentItem();
 		return (pi != null) || (getLib().getPrefs().getLastPlayedItemPref() != null);
@@ -811,13 +792,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		if (i == null) return false;
 		BrowsableItem root = i.getRoot();
 
-		if (root instanceof MediaLib.Folders) {
-			showFragment(R.id.folders_fragment);
-		} else if (root instanceof MediaLib.Favorites) {
-			showFragment(R.id.favorites_fragment);
-		} else if (root instanceof MediaLib.Playlists) {
-			showFragment(R.id.playlists_fragment);
-		} else if (root instanceof ExtRoot) {
+		if (root instanceof ExtRoot) {
 			if ("youtube".equals(root.getId())) {
 				showFragment(R.id.youtube_fragment);
 				return true;
@@ -944,85 +919,6 @@ public class MainActivityDelegate extends ActivityDelegate
 	@Override
 	public DialogBuilder createDialogBuilder(Context ctx) {
 		return DialogBuilder.create(getContextMenu());
-	}
-
-	public void addPlaylistMenu(OverlayMenu.Builder builder,
-															FutureSupplier<List<PlayableItem>> selection) {
-		addPlaylistMenu(builder, () -> selection, () -> "");
-	}
-
-	public void addPlaylistMenu(OverlayMenu.Builder builder,
-															Supplier<FutureSupplier<List<PlayableItem>>> selection,
-															Supplier<? extends CharSequence> initName) {
-		builder.addItem(R.id.playlist_add, R.drawable.playlist_add, R.string.playlist_add)
-				.setSubmenu(b -> createPlaylistMenu(b, selection, initName));
-	}
-
-	private void createPlaylistMenu(OverlayMenu.Builder b,
-																	Supplier<FutureSupplier<List<PlayableItem>>> selection,
-																	Supplier<? extends CharSequence> initName) {
-		getLib().getPlaylists().getUnsortedChildren().main().onSuccess(playlists -> {
-			b.addItem(R.id.playlist_create, R.drawable.playlist_add, R.string.playlist_create)
-					.setHandler(i -> createPlaylist(selection.get(), initName));
-
-			for (int i = 0; i < playlists.size(); i++) {
-				Playlist pl = (Playlist) playlists.get(i);
-				String name = pl.getName();
-				b.addItem(UiUtils.getArrayItemId(i), R.drawable.playlist, name)
-						.setHandler(item -> addToPlaylist(name, selection.get()));
-			}
-		});
-	}
-
-	private boolean createPlaylist(FutureSupplier<List<PlayableItem>> selection,
-																 Supplier<? extends CharSequence> initName) {
-		UiUtils.queryText(getContext(), R.string.playlist_name, R.drawable.playlist, initName.get())
-				.onSuccess(name -> {
-					discardSelection();
-					if (name == null) return;
-
-					getLib().getPlaylists().addItem(name)
-							.onFailure(err -> showAlert(getContext(), err.getMessage())).then(
-									pl -> selection.main().then(items -> pl.addItems(items)
-											.onFailure(err -> showAlert(getContext(), err.getMessage())).thenRun(() -> {
-												MediaLibFragment f = getMediaLibFragment(R.id.playlists_fragment);
-												if (f != null) f.getAdapter().reload();
-											})));
-				});
-		return true;
-	}
-
-	private boolean addToPlaylist(String name, FutureSupplier<List<PlayableItem>> selection) {
-		discardSelection();
-		getLib().getPlaylists().getUnsortedChildren().main().onSuccess(playlists -> {
-			for (Item i : getLib().getPlaylists().getUnsortedChildren().getOrThrow()) {
-				Playlist pl = (Playlist) i;
-
-				if (name.equals(pl.getName())) {
-					selection.main().onSuccess(items -> {
-						pl.addItems(items);
-						MediaLibFragment f = getMediaLibFragment(R.id.playlists_fragment);
-						if (f != null) f.getAdapter().reload();
-					});
-					break;
-				}
-			}
-		});
-		return true;
-	}
-
-	public void removeFromPlaylist(Playlist pl, List<PlayableItem> selection) {
-		discardSelection();
-		pl.removeItems(selection).onFailure(err -> showAlert(getContext(), err.getMessage()))
-				.thenRun(() -> {
-					MediaLibFragment f = getMediaLibFragment(R.id.playlists_fragment);
-					if (f != null) f.getAdapter().reload();
-				});
-	}
-
-	private void discardSelection() {
-		ActivityFragment f = getActiveFragment();
-		if (f instanceof MainActivityFragment) ((MainActivityFragment) f).discardSelection();
 	}
 
 	@Override

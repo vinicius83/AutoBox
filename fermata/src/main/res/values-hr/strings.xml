@@ -201,8 +201,6 @@
     <string name="current_folder">Trenutna mapa</string>
 
     <string name="folders">Mape</string>
-    <string name="favorites">Favoriti</string>
-    <string name="playlists">Popisi za reprodukciju</string>
     <string name="search">Pretraži</string>
     <string name="filter">Filter</string>
     <string name="settings">Postavke</string>
@@ -239,18 +237,11 @@
     <string name="shuffle">Slučajni odabir</string>
     <string name="shuffle_disable">Isključi slučajni odabir</string>
     <string name="programme_guide">Vodič programa</string>
-    <string name="favorites_add">Dodaj u favorite</string>
-    <string name="favorites_remove">Ukloni iz favorita</string>
     <string name="mark_watched">Označi kao pogledano</string>
     <string name="mark_unwatched">Označi kao nepogledano</string>
     <string name="preferred_media_engine">Preferirani medijski motor</string>
     <string name="by_default">Prema zadanim postavkama</string>
 
-    <string name="playlist_add">Dodaj u popis za reprodukciju</string>
-    <string name="playlist_remove_item">Ukloni iz popisa za reprodukciju</string>
-    <string name="playlist_create">Stvori popis za reprodukciju</string>
-    <string name="playlist_remove">Ukloni popis za reprodukciju</string>
-    <string name="playlist_name">Naziv popisa za reprodukciju</string>
 
     <string name="bookmarks">Oznake</string>
     <string name="create_bookmark">Stvori oznaku</string>
@@ -372,8 +363,6 @@
     <string name="err_failed_to_play">Nije uspjelo reproduciranje %s</string>
     <string name="err_failed_to_play_cause">Nije uspjelo reproduciranje %1$s: %2$s</string>
     <string name="err_unsupported_source_type">Nepodržani tip izvora: %s</string>
-    <string name="err_playlist_exists">Popis za reprodukciju već postoji: %1$s</string>
-    <string name="err_invalid_playlist_name">Neispravno ime popisa za reprodukciju: %1$s</string>
     <string name="err_failed_add_folder">Nije uspjelo dodavanje mape: %1$s</string>
     <string name="err_failed_open_url">Nije uspjelo otvaranje URL-a: %1$s</string>
     <string name="err_failed_install_module">Nije uspjelo instaliranje modula: %1$s</string>

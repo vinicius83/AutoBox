@@ -86,8 +86,6 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 	private static final String INTENT_PAUSE = "me.aap.fermata.action.pause";
 	private static final String INTENT_FF = "me.aap.fermata.action.ff";
 	private static final String INTENT_NEXT = "me.aap.fermata.action.next";
-	private static final String INTENT_FAVORITE_ADD = "me.aap.fermata.action.favorite.add";
-	private static final String INTENT_FAVORITE_REMOVE = "me.aap.fermata.action.favorite.remove";
 	private static final String EXTRA_MEDIA_SEARCH_SUPPORTED =
 			"android.media.browse.SEARCH_SUPPORTED";
 	private static final int NOTIF_ID = 1;
@@ -106,8 +104,6 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 	private Action actionPause;
 	private Action actionFf;
 	private Action actionNext;
-	private Action actionFavAdd;
-	private Action actionFavRm;
 	private Bitmap defaultAudioIcon;
 	private Bitmap defaultVideoIcon;
 
@@ -273,8 +269,7 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 
 		builder.addAction(actionPrev).addAction(actionRw)
 				.addAction((st == STATE_PLAYING) ? actionPause : actionPlay).addAction(actionFf)
-				.addAction(actionNext)
-				.addAction(((i != null) && i.isFavoriteItem()) ? actionFavRm : actionFavAdd);
+				.addAction(actionNext);
 
 		return builder.build();
 	}
@@ -310,12 +305,6 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 		actionPlay = new Action(R.drawable.play, getString(R.string.play), pi(INTENT_PLAY));
 		actionFf = new Action(R.drawable.ff, getString(R.string.fast_forward), pi(INTENT_FF));
 		actionNext = new Action(R.drawable.next, getString(R.string.next), pi(INTENT_NEXT));
-		actionFavAdd =
-				new Action(R.drawable.favorite, getString(R.string.favorites_add),
-						pi(INTENT_FAVORITE_ADD));
-		actionFavRm = new Action(R.drawable.favorite_filled, getString(R.string.favorites_remove),
-				pi(INTENT_FAVORITE_REMOVE));
-
 		notifStyle = new MediaStyle().setShowActionsInCompactView(0, 2, 4).setShowCancelButton(true)
 				.setCancelButtonIntent(MediaButtonReceiver.buildMediaButtonPendingIntent(this,
 						PlaybackStateCompat.ACTION_STOP)).setMediaSession(session.getSessionToken());
@@ -341,8 +330,6 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 					case INTENT_PAUSE -> callback.onPause();
 					case INTENT_FF -> callback.onFastForward();
 					case INTENT_NEXT -> callback.onSkipToNext();
-					case INTENT_FAVORITE_ADD -> callback.favoriteAddRemove(true);
-					case INTENT_FAVORITE_REMOVE -> callback.favoriteAddRemove(false);
 				}
 			}
 		};
@@ -355,8 +342,6 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 		filter.addAction(INTENT_PAUSE);
 		filter.addAction(INTENT_FF);
 		filter.addAction(INTENT_NEXT);
-		filter.addAction(INTENT_FAVORITE_ADD);
-		filter.addAction(INTENT_FAVORITE_REMOVE);
 
 		try {
 			ContextCompat.registerReceiver(this, intentReceiver, filter,
