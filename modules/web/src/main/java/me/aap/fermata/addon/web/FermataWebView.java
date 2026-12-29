@@ -233,6 +233,9 @@ public class FermataWebView extends WebView
 	protected void pageLoaded(String uri) {
 		CookieManager.getInstance().flush();
 		addFocusHighlight();
+		if (isCar() && uri != null && uri.startsWith("https://www.disneyplus.com/")) {
+			enableDisneyProfileScroll();
+		}
 		getAddon().setLastUrl(uri);
 		getActivity().onSuccess(a -> {
 			ActivityFragment f = a.getActiveFragment();
@@ -254,6 +257,43 @@ public class FermataWebView extends WebView
 			onKeyNavigation();
 		}
 		return super.dispatchKeyEvent(event);
+	}
+
+	private void enableDisneyProfileScroll() {
+		evaluateJavascript("""
+				(() => {
+				  if (location.hostname !== 'www.disneyplus.com' || window.__autoBoxProfileScroll) return;
+				  window.__autoBoxProfileScroll = true;
+				  // The profile panel is rendered on demand, independently of the page scroll.
+				  function fitPanel(node) {
+				    for (let el = node; el && el !== document.body; el = el.parentElement) {
+				      const rect = el.getBoundingClientRect();
+				      if (!rect.width || rect.width > innerWidth * 0.8) return;
+				      if (!/editar perfis|edit profiles/i.test(el.textContent) ||
+				          !/ajuda|help|sair|log out/i.test(el.textContent)) continue;
+				      const height = Math.floor((visualViewport?.height ?? innerHeight) - rect.top - 4);
+				      if (height < 60 || (rect.height <= height && el.scrollHeight <= el.clientHeight)) continue;
+				      el.style.setProperty('box-sizing', 'border-box', 'important');
+				      el.style.setProperty('max-height', height + 'px', 'important');
+				      el.style.setProperty('min-height', '0', 'important');
+				      el.style.setProperty('overflow-y', 'auto', 'important');
+				      el.style.setProperty('overscroll-behavior-y', 'contain', 'important');
+				      return;
+				    }
+				  }
+				  function findPanel() {
+				    for (const el of document.querySelectorAll('a,button,[role="menuitem"],li,span')) {
+				      if (/^(editar perfis|edit profiles)$/i.test(el.textContent.trim()) && el.offsetWidth) {
+				        fitPanel(el);
+				        break;
+				      }
+				    }
+				  }
+				  document.addEventListener('click', () => setTimeout(findPanel, 250), true);
+				  document.addEventListener('pointerdown', e => fitPanel(e.target), true);
+				  window.addEventListener('resize', findPanel);
+				})()
+				""", null);
 	}
 
 	@Override
