@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Keep the existing local media policy for other destinations. -->
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">globoplay.globo.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <!-- DigiCert TLS RSA4096 Root G5, missing on some Android 13 devices. -->
+            <certificates src="@raw/digicert_tls_rsa4096_root_g5" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

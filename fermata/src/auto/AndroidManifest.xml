@@ -29,7 +29,8 @@
     </queries>
 
 
-    <application android:icon="${appIcon}">
+    <application android:icon="${appIcon}"
+        android:networkSecurityConfig="@xml/auto_network_security">
         <service android:name="me.aap.fermata.autobox.DashboardVideo"
             android:enabled="${dashboardEnabled}" android:exported="true" />
         <activity android:name="me.aap.fermata.auto.AutoBoxActivity"
