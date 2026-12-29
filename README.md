@@ -17,11 +17,11 @@ AutoBox é uma versão modificada do [Fermata Media Player](https://github.com/A
 - Fluxo de espelhamento com tratamento de permissões, erros e tempo limite.
 - Uma entrada principal no Android Auto. Os serviços internos permanecem disponíveis ao aplicativo.
 
-O YouTube utiliza o player web herdado do Fermata. Os demais atalhos abrem aplicativos instalados no telefone após a autorização de captura de tela. A compatibilidade com cada serviço, o DRM e o layout da central dependem do dispositivo. A reprodução de vídeo deve ser utilizada com o veículo estacionado.
+Os atalhos de streaming usam o navegador integrado do AutoBox. A opção **Espelhar apps** exige autorização de captura no telefone. A compatibilidade com cada serviço e com conteúdo protegido por DRM depende do dispositivo. Use vídeo somente com o veículo estacionado.
 
 ## Status
 
-Versão de pré-lançamento baseada no Fermata 2.0.3. A edição 0.1.6 foi testada no Galaxy M52 com o simulador oficial Desktop Head Unit do Android Auto (800 × 480). Foram confirmados o menu, atalhos personalizados, reprodução de vídeo no YouTube, controles de toque e abertura do Netflix e de outros aplicativos espelhados. A reprodução de conteúdo protegido por DRM e a central física ainda precisam de validação. A instalação de aplicativos de streaming não inclui suas assinaturas.
+A versão 0.1.7 é um pré-lançamento baseado no Fermata 2.0.3. Os testes no Galaxy M52 com o Desktop Head Unit confirmaram a abertura do Globoplay, a digitação do código de confirmação e a rolagem do menu de perfil da Disney+, além do fundo preto antes da reprodução. A integração experimental do painel com o Waze foi testada apenas no simulador. Veja as [instruções do painel](docs/waze-dashboard.md).
 
 ## Pré-requisitos para usar com Android Auto
 
@@ -57,7 +57,7 @@ No Windows:
 $env:ANDROID_HOME = 'C:\Android\Sdk'
 $env:JAVA_HOME = 'C:\Java\jdk-21'
 $env:NO_GS = 'true'
-.\gradlew.bat :fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a
+.\gradlew.bat :fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a -PDASHBOARD_PROBE
 ```
 
 No Linux/macOS:
@@ -66,7 +66,7 @@ No Linux/macOS:
 export ANDROID_HOME=/path/to/android-sdk
 export JAVA_HOME=/path/to/jdk-21
 export NO_GS=true
-./gradlew :fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a
+./gradlew :fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a -PDASHBOARD_PROBE
 ```
 
 O APK universal fica em `fermata/build/outputs/apk_from_bundle/autoRelease/`. A edição AutoBox inclui os módulos web/YouTube e ExoPlayer; o código dos complementos opcionais do upstream permanece no repositório. Use `-PFERMATA_FULL_BUILD` para incluir os complementos originais.
