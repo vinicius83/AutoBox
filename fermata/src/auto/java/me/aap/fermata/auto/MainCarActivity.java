@@ -142,8 +142,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 
 	private static boolean isShortcut(Intent intent) {
 		String action = intent == null ? null : intent.getAction();
-		return MainActivityDelegate.INTENT_ACTION_PLAYER.equals(action) ||
-				MainActivityDelegate.INTENT_ACTION_YOUTUBE.equals(action) ||
+		return MainActivityDelegate.INTENT_ACTION_YOUTUBE.equals(action) ||
 				(action != null && action.startsWith(MainActivityDelegate.STREAMING_PREFIX));
 	}
 

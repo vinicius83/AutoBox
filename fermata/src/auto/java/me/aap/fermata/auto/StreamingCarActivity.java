@@ -138,8 +138,7 @@ public class StreamingCarActivity extends CarActivity {
 		tile.setBackground(bg);
 		String pkg = shortcut.pkg();
 		try {
-			var icon = pkg == null ? ctx.getDrawable(shortcut.player() ?
-					R.drawable.autobox_launcher : R.drawable.mirror) :
+			var icon = pkg == null ? ctx.getDrawable(R.drawable.autobox_mirror) :
 					ctx.getPackageManager().getApplicationIcon(pkg);
 			if (icon != null) {
 				int size = dp(compact ? 30 : 54);
@@ -162,8 +161,7 @@ public class StreamingCarActivity extends CarActivity {
 		if (web || shortcut.player()) {
 			var intent = new Intent(this, PlayerCarService.class);
 			if (web) intent.setAction(MainActivityDelegate.STREAMING_PREFIX + shortcut.id());
-			else if (shortcut.pkg() != null) intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
-			else intent.setAction(MainActivityDelegate.INTENT_ACTION_PLAYER);
+			else intent.setAction(MainActivityDelegate.INTENT_ACTION_YOUTUBE);
 			MainCarActivity.launchPlayer(this, intent);
 		} else {
 			MirrorActivity.requestLaunch(shortcut.pkg());

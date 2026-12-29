@@ -266,8 +266,7 @@ public class AutoBoxActivity extends AppCompatActivity {
 		top.setGravity(Gravity.CENTER_VERTICAL);
 		var icon = new ImageView(this);
 		try {
-			icon.setImageDrawable(shortcut.pkg() == null ? getDrawable(shortcut.player() ?
-					R.drawable.autobox_launcher : R.drawable.mirror) :
+			icon.setImageDrawable(shortcut.pkg() == null ? getDrawable(R.drawable.autobox_mirror) :
 					getPackageManager().getApplicationIcon(shortcut.pkg()));
 		} catch (PackageManager.NameNotFoundException ignored) {
 			icon.setImageResource(R.drawable.autobox_launcher);

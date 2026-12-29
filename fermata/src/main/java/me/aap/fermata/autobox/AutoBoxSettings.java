@@ -53,8 +53,7 @@ public final class AutoBoxSettings {
 			new Shortcut("paramount", "Paramount+", "com.cbs.ca", 0, false),
 			new Shortcut("crunchyroll", "Crunchyroll", "com.crunchyroll.crunchyroid", 0, false),
 			new Shortcut("universal", "Universal+", "com.play.universal", 0, false),
-			new Shortcut("pluto", "Pluto TV", "tv.pluto.android", 0, false),
-			new Shortcut("player", "Player", null, 0, true)
+			new Shortcut("pluto", "Pluto TV", "tv.pluto.android", 0, false)
 	);
 
 	private AutoBoxSettings() {}
